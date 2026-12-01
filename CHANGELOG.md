@@ -4,6 +4,7 @@ Mỗi lần tăng `version` trong `config/app.js` thì thêm 1 dòng ở đầu 
 
 ## 2026-12-01
 
+- `v2026-12-01.3` · SMS Promotion: tin gửi tiệm cách 1 dòng trống giữa khối Nhóm khách, Nội dung tin nhắn và Giá / Tổng chi phí (cả 2 ngôn ngữ). Ticket không đổi. §16.2
 - `v2026-12-01.2` · SMS Promotion tiếng Việt: `Tất cả` → `Tất cả khách hàng`, `ghé` → `đến tiệm` (Lần đến tiệm gần nhất, Số lần đến tiệm). §16
 - `v2026-12-01.1` · Chuyển case: ô tick **Giữ tag khi Ticket mới** cạnh nút Thêm tag; bật thì Alt+N / Ticket mới giữ nguyên người thêm tay và ô tick của mọi team. §22
 

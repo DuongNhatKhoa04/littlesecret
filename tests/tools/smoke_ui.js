@@ -628,7 +628,7 @@
     type($('input[data-option="0"]'), 'Birthday in October');
     await settle();
     check('SMS: tin nhắn đúng + option tự thêm + mở copy', !$('#copySms').disabled && $('#outSms').textContent.includes(
-      'Recipients: 3178 customers\nType Customer:\n- Last Visit <= 365\n- Times visit between 1 - 5000\n- Birthday in October\nMessage:\n"ARIA NAIL BAR (555) 123-4567. Sale 15% Today only Reply STOP To Optout"\nPrice per SMS: $0.02\nEstimate Total: $63.56') && !$('#outSms').textContent.includes('Segments') &&
+      'Recipients: 3178 customers\nType Customer:\n- Last Visit <= 365\n- Times visit between 1 - 5000\n- Birthday in October\n\nMessage:\n"ARIA NAIL BAR (555) 123-4567. Sale 15% Today only Reply STOP To Optout"\n\nPrice per SMS: $0.02\nEstimate Total: $63.56') && !$('#outSms').textContent.includes('Segments') &&
       $('#outSms').textContent.startsWith('Greeting,\n'),
       $('#outSms').textContent);
     check('SMS: dưới ô Message đếm ký tự / segment / bảng mã của tin khách nhận', $('#sms_segments').textContent === '70 ký tự · 1 segment · GSM-7', $('#sms_segments').textContent);
@@ -650,7 +650,7 @@
     await settle();
     check('SMS: chọn Tiếng Việt => tin nhắn tiếng Việt', $('#outSms').textContent.startsWith('Xin chào,') &&
       $('#outSms').textContent.includes('Giá mỗi SMS: $0.02\nTổng chi phí dự kiến: $63.56'), $('#outSms').textContent);
-    const smsDetails = $('#outSms').textContent.split('\n\n')[2].split('\n').slice(0, -2).join('\n');   // Số khách nhận → hết Nội dung tin nhắn, bỏ 2 dòng giá / tổng
+    const smsDetails = $('#outSms').textContent.split('\n\n').slice(2, 4).join('\n');   // Số khách nhận → hết Nội dung tin nhắn; tin gửi tiệm cách khối bằng dòng trống, ticket thì liền
     check('SMS: Title không đổi, chi tiết SMS (không có giá) in vào Đã support', $('#outTitle').textContent === plainTicket[0] &&
       $('#outBody').textContent === plainTicket[1] + '\n\nĐã support:\n' + smsDetails && !$('#outBody').textContent.includes('Giá mỗi SMS'), $('#outBody').textContent);
     check('SMS: Copy Confirm SMS copy toàn bộ tin gửi tiệm', (await copyAndGet('#copyPromo')) === $('#outSms').textContent);

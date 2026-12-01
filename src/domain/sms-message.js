@@ -64,8 +64,10 @@
    * @param {{ sms: object, config: object }} input
    * @returns {string}
    */
-  function buildSmsDetails({ sms, config }) {
-    if (!hasInput(sms)) return '';
+  const buildSmsDetails = ({ sms, config }) => (hasInput(sms) ? detailBlocks({ sms, config }).join('\n') : '');
+
+  /** Chi tiết chia 2 khối: Recipients + Type Customer, Message. Tin gửi tiệm cách 1 dòng trống giữa các khối cho dễ đọc. */
+  function detailBlocks({ sms, config }) {
     const language = findLanguage(sms, config);
     const { lines } = language;
     const typeText = (type) => (language.customerTypes || {})[type.id] || type.text;
@@ -74,8 +76,9 @@
       ...cleanItems(sms.customOptions)
     ].map(text => '- ' + text);
     return [
-      fillTemplate(lines.recipients, { recipients: sms.recipients.trim() }), lines.customerTypes, ...customerTypes, lines.message, promoMessage(sms, config)
-    ].join('\n');
+      [fillTemplate(lines.recipients, { recipients: sms.recipients.trim() }), lines.customerTypes, ...customerTypes].join('\n'),
+      [lines.message, promoMessage(sms, config)].join('\n')
+    ];
   }
 
   /** Price per SMS (tự chọn theo segment) + Estimate Total: chỉ có trong tin gửi tiệm, không vào ticket. Không tính được tổng thì bỏ dòng tổng. */
@@ -87,10 +90,10 @@
 
   /** Tin nhắn gửi tiệm: lời chào, chi tiết, giá, lời dặn. Chưa nhập gì => rỗng. */
   function buildSmsMessage({ sms, config }) {
-    const details = buildSmsDetails({ sms, config });
-    if (!details) return '';
+    if (!hasInput(sms)) return '';
     const { lines } = findLanguage(sms, config);
-    return [lines.greeting, lines.intro, [details, ...priceLines({ sms, config }, lines)].join('\n'), lines.outro].join(BLOCK_GAP);
+    const prices = priceLines({ sms, config }, lines).join('\n');
+    return [lines.greeting, lines.intro, ...detailBlocks({ sms, config }), prices, lines.outro].join(BLOCK_GAP);
   }
 
   /** Nhãn các trường còn thiếu, theo thứ tự trên form. Type Customer thiếu khi chưa tick / chưa thêm option nào, hoặc mục đã tick còn ô số trống. */

@@ -409,14 +409,17 @@ Recipients: <Recipients> customers
 Type Customer:
 - <lựa chọn đã tick 1>
 - <lựa chọn đã tick 2>
+
 Message:
 "<Tên tiệm> <Phone tiệm>. <Message> Reply STOP To Optout"
+
 Price per SMS: $<0.02 × segment>
 Estimate Total: $<giá × Recipients>
 
 Please carefully review the content of the Promotion message, and only when you are sure that there are no further changes should you text "OK" to this phone number. Have a nice day.
 ```
 
+- 3 khối Type Customer / Message / giá cách nhau 1 dòng trống cho tiệm dễ đọc (ticket thì liền nhau, xem dưới).
 - Type Customer: mục có sẵn đã tick theo thứ tự config (không theo thứ tự tick, số đã trim), rồi tới option tự thêm (bỏ option trống).
 - Dòng trong ngoặc kép là tin khách nhận, ghép theo mẫu `promoText` trong config, giống nhau ở cả 2 ngôn ngữ. Message đã có sẵn cặp ngoặc kép bao ngoài thì bỏ cặp đó, chỉ giữ cặp bao cả dòng. SMS không gửi được xuống dòng → Message có xuống dòng thì nối thành 1 dòng: mỗi chỗ xuống dòng (kể cả dòng trống, khoảng trắng quanh đó) thành 1 space, ở cả tin gửi tiệm và Copy SMS.
 - Chưa nhập gì (Tên tiệm, Phone tiệm, Recipients, Message trống, chưa tick Type Customer) → tin nhắn rỗng.

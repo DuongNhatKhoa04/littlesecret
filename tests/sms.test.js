@@ -23,8 +23,10 @@
     'Type Customer:',
     '- Last Visit <= 365',
     '- Times visit between 1 - 10000',
+    '',
     'Message:',
     '"ARIA NAIL BAR (555) 123-4567. This Weekend Special 15% OFF for Pedicure $40+ , 20% Eyelash - Expire 10/18 Reply STOP To Optout"',
+    '',
     'Price per SMS: $0.02',
     'Estimate Total: $63.56',
     '',
@@ -33,7 +35,8 @@
 
   // Chi tiết in vào Đã support của ticket: Recipients → hết Message, bỏ 2 dòng giá (Price per SMS, Estimate Total)
   // Bỏ các dòng chỉ có trong tin gửi tiệm (giá, segment, tổng), không tính theo số dòng để thêm dòng mới không làm lệch
-  const TICKET_DETAILS = EXPECTED.split('\n\n')[2].split('\n').filter(line => !/^(Price per SMS|Estimate Total)/.test(line)).join('\n');
+  // Tin gửi tiệm cách khối bằng dòng trống; ticket thì liền nhau
+  const TICKET_DETAILS = EXPECTED.split('\n\n').slice(2, 4).join('\n');
 
   const build = (raw) => D.smsMessage.buildSmsMessage({ sms: D.sms.sanitizeSms(raw, config), config });
   const missing = (raw) => D.smsMessage.missingSmsFields({ sms: D.sms.sanitizeSms(raw, config), config });
@@ -53,14 +56,14 @@
       ...EXAMPLE, message: '"Sale 10%"',
       customerTypes: { lastVisit: { on: false, values: { days: '365' } }, visitTimes: { on: true, values: { min: ' 2 ', max: '50' } } }
     });
-    assertEqual(body.includes('Type Customer:\n- Times visit between 2 - 50\nMessage:\n"ARIA NAIL BAR (555) 123-4567. Sale 10% Reply STOP To Optout"\n'), true, body);
+    assertEqual(body.includes('Type Customer:\n- Times visit between 2 - 50\n\nMessage:\n"ARIA NAIL BAR (555) 123-4567. Sale 10% Reply STOP To Optout"\n'), true, body);
     assertEqual(body.includes('Last Visit'), false);
   });
 
   test('sms: Type Customer All không có ô số, tick là đủ; tiếng Việt in Tất cả khách hàng', () => {
     const all = { ...EXAMPLE, customerTypes: { all: { on: true } } };
-    assertEqual(build(all).includes('Type Customer:\n- All customers\nMessage:'), true, build(all));
-    assertEqual(build({ ...all, lang: 'vi' }).includes('Nhóm khách:\n- Tất cả khách hàng\nNội dung tin nhắn:'), true);
+    assertEqual(build(all).includes('Type Customer:\n- All customers\n\nMessage:'), true, build(all));
+    assertEqual(build({ ...all, lang: 'vi' }).includes('Nhóm khách:\n- Tất cả khách hàng\n\nNội dung tin nhắn:'), true);
     assertEqual(missing(all), []);
   });
 
@@ -93,7 +96,7 @@
 
   test('sms: option tự thêm in sau mục có sẵn, bỏ option trống; chỉ có option tự thêm vẫn đủ Type Customer', () => {
     const body = build({ ...EXAMPLE, customOptions: [' Birthday in October ', '', 'VIP'] });
-    assertEqual(body.includes('- Times visit between 1 - 10000\n- Birthday in October\n- VIP\nMessage:'), true, body);
+    assertEqual(body.includes('- Times visit between 1 - 10000\n- Birthday in October\n- VIP\n\nMessage:'), true, body);
     const onlyCustom = { ...EXAMPLE, customerTypes: {}, customOptions: ['VIP'] };
     assertEqual([missing(onlyCustom), missing({ ...onlyCustom, customOptions: ['  '] })], [[], ['Type Customer']]);
     assertEqual(D.sms.sanitizeSms({ customOptions: ['a', 1, null] }, config).customOptions, ['a']);
@@ -125,8 +128,8 @@
   test('sms: tin nhắn tiếng Việt; ngôn ngữ lạ / bản cũ chưa có => tiếng Anh', () => {
     const body = build({ ...EXAMPLE, lang: 'vi' });
     assertEqual(body.split('\n').slice(0, 3), ['Xin chào,', '', 'Anh/chị vui lòng xác nhận thông tin dưới đây trước khi bên em gửi SMS promotion:']);
-    assertEqual(body.includes('Số khách nhận: 3178 khách\nNhóm khách:\n- Lần đến tiệm gần nhất <= 365 ngày\n- Số lần đến tiệm từ 1 - 10000\n' +
-      'Nội dung tin nhắn:\n"ARIA NAIL BAR (555) 123-4567. This Weekend Special 15% OFF for Pedicure $40+ , 20% Eyelash - Expire 10/18 Reply STOP To Optout"\n' +
+    assertEqual(body.includes('Số khách nhận: 3178 khách\nNhóm khách:\n- Lần đến tiệm gần nhất <= 365 ngày\n- Số lần đến tiệm từ 1 - 10000\n\n' +
+      'Nội dung tin nhắn:\n"ARIA NAIL BAR (555) 123-4567. This Weekend Special 15% OFF for Pedicure $40+ , 20% Eyelash - Expire 10/18 Reply STOP To Optout"\n\n' +
       'Giá mỗi SMS: $0.02\nTổng chi phí dự kiến: $63.56\n\n'), true, body);
     assertEqual([D.sms.sanitizeSms({ lang: 'fr' }, config).lang, D.sms.sanitizeSms(EXAMPLE, config).lang], ['en', 'en']);
   });
