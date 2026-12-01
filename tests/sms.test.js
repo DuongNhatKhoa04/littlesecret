@@ -57,10 +57,10 @@
     assertEqual(body.includes('Last Visit'), false);
   });
 
-  test('sms: Type Customer All không có ô số, tick là đủ; tiếng Việt in Tất cả', () => {
+  test('sms: Type Customer All không có ô số, tick là đủ; tiếng Việt in Tất cả khách hàng', () => {
     const all = { ...EXAMPLE, customerTypes: { all: { on: true } } };
     assertEqual(build(all).includes('Type Customer:\n- All customers\nMessage:'), true, build(all));
-    assertEqual(build({ ...all, lang: 'vi' }).includes('Nhóm khách:\n- Tất cả\nNội dung tin nhắn:'), true);
+    assertEqual(build({ ...all, lang: 'vi' }).includes('Nhóm khách:\n- Tất cả khách hàng\nNội dung tin nhắn:'), true);
     assertEqual(missing(all), []);
   });
 
@@ -125,7 +125,7 @@
   test('sms: tin nhắn tiếng Việt; ngôn ngữ lạ / bản cũ chưa có => tiếng Anh', () => {
     const body = build({ ...EXAMPLE, lang: 'vi' });
     assertEqual(body.split('\n').slice(0, 3), ['Xin chào,', '', 'Anh/chị vui lòng xác nhận thông tin dưới đây trước khi bên em gửi SMS promotion:']);
-    assertEqual(body.includes('Số khách nhận: 3178 khách\nNhóm khách:\n- Lần ghé gần nhất <= 365 ngày\n- Số lần ghé từ 1 - 10000\n' +
+    assertEqual(body.includes('Số khách nhận: 3178 khách\nNhóm khách:\n- Lần đến tiệm gần nhất <= 365 ngày\n- Số lần đến tiệm từ 1 - 10000\n' +
       'Nội dung tin nhắn:\n"ARIA NAIL BAR (555) 123-4567. This Weekend Special 15% OFF for Pedicure $40+ , 20% Eyelash - Expire 10/18 Reply STOP To Optout"\n' +
       'Giá mỗi SMS: $0.02\nTổng chi phí dự kiến: $63.56\n\n'), true, body);
     assertEqual([D.sms.sanitizeSms({ lang: 'fr' }, config).lang, D.sms.sanitizeSms(EXAMPLE, config).lang], ['en', 'en']);

@@ -66,10 +66,10 @@
           outro: 'Anh/chị vui lòng xem kỹ nội dung tin nhắn Promotion, khi chắc chắn không cần chỉnh sửa gì thêm thì nhắn "OK" về số điện thoại này. Chúc anh/chị một ngày tốt lành.'
         },
         customerTypes: {
-          lastVisit: 'Lần ghé gần nhất <= {days} ngày',
-          lastVisitAtLeast: 'Lần ghé gần nhất >= {days} ngày',
-          visitTimes: 'Số lần ghé từ {min} - {max}',
-          all: 'Tất cả'
+          lastVisit: 'Lần đến tiệm gần nhất <= {days} ngày',
+          lastVisitAtLeast: 'Lần đến tiệm gần nhất >= {days} ngày',
+          visitTimes: 'Số lần đến tiệm từ {min} - {max}',
+          all: 'Tất cả khách hàng'
         }
       }
     ]

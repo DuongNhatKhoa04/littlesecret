@@ -422,7 +422,7 @@ Please carefully review the content of the Promotion message, and only when you 
 - Chưa nhập gì (Tên tiệm, Phone tiệm, Recipients, Message trống, chưa tick Type Customer) → tin nhắn rỗng.
 - **Price per SMS** = `0.02` × số segment của tin khách nhận (dòng trong ngoặc kép, không tính ngoặc), đếm như §16.4. Không in số segment vào tin (bỏ dòng `Segments per SMS` từ `v2026-11-28.3`).
 - **Estimate Total** = Price per SMS × Recipients, 2 số lẻ, có dấu phẩy hàng nghìn (vd 1 segment: `3178` × `0.02` → `$63.56`; 2 segment: `3178` × `0.04` → `$127.12`; `50000` × `0.02` → `$1,000.00`). Recipients gõ `3,178` vẫn tính được. Recipients trống hoặc không phải số nguyên → bỏ dòng này.
-- **Tiếng Việt**: cùng bố cục, câu chữ tiếng Việt (vd `Xin chào,`, `Số khách nhận: <Recipients> khách`, `Nhóm khách:`, `Lần ghé gần nhất <= 365 ngày`, `Giá mỗi SMS: $<giá>`, `Tổng chi phí dự kiến: $<tổng>`). Option tự thêm in nguyên văn ở cả 2 ngôn ngữ.
+- **Tiếng Việt**: cùng bố cục, câu chữ tiếng Việt (vd `Xin chào,`, `Số khách nhận: <Recipients> khách`, `Nhóm khách:`, `Lần đến tiệm gần nhất <= 365 ngày`, `Giá mỗi SMS: $<giá>`, `Tổng chi phí dự kiến: $<tổng>`). Option tự thêm in nguyên văn ở cả 2 ngôn ngữ.
 - Câu chữ từng dòng của từng ngôn ngữ nằm trong config (`languages[].lines`), sửa không cần đụng `src/`.
 
 ### 16.3 Khu Kết quả & Copy
