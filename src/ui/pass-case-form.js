@@ -104,14 +104,17 @@
     const teamField = (team) => labeledField(labels.team,
       segmented({ options: config.teams, value: team.id, ariaLabel: labels.team, onSelect: passCaseService.setTeam }));
 
-    function urgentToggle() {
-      const toggle = el('label', 'pass-urgent');
+    function checkToggle({ className, checked, label, onChange }) {
+      const toggle = el('label', className);
       const box = el('input');
-      Object.assign(box, { type: 'checkbox', checked: session.passCase().urgent });
-      box.addEventListener('change', () => passCaseService.setUrgent(box.checked));
-      toggle.append(box, el('b', '', labels.urgent));
+      Object.assign(box, { type: 'checkbox', checked });
+      box.addEventListener('change', () => onChange(box.checked));
+      toggle.append(box, el('b', '', label));
       return toggle;
     }
+
+    const urgentToggle = () => checkToggle({ className: 'pass-urgent', checked: session.passCase().urgent, label: labels.urgent, onChange: passCaseService.setUrgent });
+    const keepTagsToggle = () => checkToggle({ className: 'pass-keep-tags', checked: session.passCase().keepTags, label: labels.keepTags, onChange: passCaseService.setKeepTags });
 
     /** 1 người: ô tick (bỏ tick = hôm nay nghỉ); người thêm tay có thêm nút × để xóa khỏi danh sách. */
     function tagChip(tag) {
@@ -135,7 +138,7 @@
         if (event.key === 'Enter' && !event.defaultPrevented) { event.preventDefault(); add(input.value); }   // defaultPrevented = vừa chọn gợi ý
       });
       const wrap = el('div', 'pass-tag-add');
-      wrap.append(input, button('ghost', labels.tagAdd, { onClick: () => add(input.value) }));
+      wrap.append(input, button('ghost', labels.tagAdd, { onClick: () => add(input.value) }), keepTagsToggle());
       const history = tagHistory.forTeam(team.id);
       attachSuggestions({
         wrap, listId: TAG_LIST_ID, onPick: add, onForget: history.forget, toQuery: toTagName,

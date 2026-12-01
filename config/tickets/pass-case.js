@@ -7,7 +7,8 @@
   setPassCase({
     labels: {
       team: 'Team nhận', urgent: 'GẤP',
-      tags: 'Tag (bỏ tick người hôm nay nghỉ)', tagAdd: 'Thêm', tagPh: '@tên người support thêm', tagRemove: 'Bỏ'
+      tags: 'Tag (bỏ tick người hôm nay nghỉ)', tagAdd: 'Thêm', tagPh: '@tên người support thêm', tagRemove: 'Bỏ',
+      keepTags: 'Giữ tag khi Ticket mới'
     },
 
     // Mọi trường của form. Đổi team vẫn giữ chữ đã nhập (trường cùng id = cùng ý nghĩa). id lưu trong state => không đổi id đang có.

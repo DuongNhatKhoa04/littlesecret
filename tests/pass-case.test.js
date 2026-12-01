@@ -136,6 +136,18 @@
     assertEqual([store.get().passCase.tags.cs, tagHistory.forTeam('cs').list()], [{ off: [], extra: [] }, ['@minh', '@an']]);
   });
 
+  test('pass case: bật Giữ tag => Ticket mới giữ nguyên người thêm tay và ô tick; F5 vẫn nhớ đang bật', () => {
+    const { storage, repository, store, service } = setup({ nav: { group: 'ticket', ticketType: 'transfer' } });
+    service.setTeam('cs');
+    service.addTag('@minh');
+    service.setTagOn('@ThuTranCS', false);
+    service.setKeepTags(true);
+    service.reset();
+    assertEqual([store.get().passCase.keepTags, store.get().passCase.tags.cs], [true, { off: ['@ThuTranCS'], extra: ['@minh'] }]);
+    repository.save(store.get());
+    assertEqual(setup(storage.data[context.app.storageKey]).session.passCase().keepTags, true);
+  });
+
   test('pass case: gợi ý tag bản .14 (1 danh sách chung) => mỗi team nhận 1 bản; ghi 1 team không mất team khác; dữ liệu hỏng => rỗng', () => {
     const fake = (saved) => { const data = { [context.app.tagKey]: saved }; return { data, read: (key) => data[key], write: (key, value) => { data[key] = JSON.parse(JSON.stringify(value)); return true; } }; };
     const storage = fake(['@a', '@b']);

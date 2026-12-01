@@ -697,7 +697,7 @@ Thanks team !                       Thanks team !
   - CS, theo giờ VN: 8:00 PM – 5:00 AM (ca 1-3) → `@xuanthor_cs @joyce_cs`; 5:00 AM – 8:00 PM (ca 2) → `@ThuTranCS`.
   - Tech, theo giờ VN: 8:00 PM – 4:00 AM (ca 1-3) → `@vinny_tech @brian_technical`; 4:00 AM – 8:00 PM (ca 2) → `@dustin_tech`.
   - **Chỉnh tay trên form** (ô Tag, dưới các trường): hiện người của ca đang trực, mỗi người 1 ô tick; bỏ tick = hôm nay nghỉ, không tag. Ô Thêm (Enter hoặc nút Thêm) thêm người support thêm cho team: tự bỏ khoảng trắng thừa, khoảng trắng giữa thành `_`, thiếu `@` thì thêm; người thêm tay được tag ở **mọi ca**, đứng sau người của ca, có nút × để bỏ. Trùng người của ca thì không lặp.
-  - Tag chỉnh tay lưu theo từng team (`passCase.tags`: `off` = bỏ tick, `extra` = thêm tay), F5 vẫn giữ. **Ticket mới** bỏ người thêm tay (mọi team), giữ người chính theo ca và ô tick của họ.
+  - Tag chỉnh tay lưu theo từng team (`passCase.tags`: `off` = bỏ tick, `extra` = thêm tay), F5 vẫn giữ. **Ticket mới** bỏ người thêm tay (mọi team), giữ người chính theo ca và ô tick của họ. Ô tick **Giữ tag khi Ticket mới** (cạnh nút Thêm, lưu `passCase.keepTags`, F5 vẫn giữ): bật thì Ticket mới giữ nguyên cả người thêm tay lẫn ô tick (mọi team).
   - Tên đã thêm tay lưu riêng theo team (`ticketWriter.passTags.v1`, §12) để gõ ô Thêm tag ra gợi ý của team đang chọn như ô Tóm tắt: ↓/↑ chọn, Enter thêm, Esc đóng, `×` xóa gợi ý.
   - Dán vào app chat chỉ ra chữ `@tên`; có app phải gõ `@` chọn lại người thì mới thành tag thật.
 

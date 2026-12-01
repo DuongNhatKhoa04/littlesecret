@@ -80,12 +80,19 @@
         updateTags(tags => { tags.extra = [...without(tags.extra, name), name]; tags.off = without(tags.off, name); }, { rebuild: true });
         return true;
       },
+      /** Bật = Ticket mới giữ nguyên tag (cả người thêm tay). Ô tick tự giữ trạng thái => không dựng lại form. */
+      setKeepTags(on) {
+        store.update(state => { state.passCase.keepTags = on; }, {});
+      },
       removeTag(name) {
         updateTags(tags => { tags.extra = without(tags.extra, name); tags.off = without(tags.off, name); }, { rebuild: true });
       },
       reset() {
         images.clearKeys(allPassCaseImageKeys(config));
-        store.update(state => { state.passCase = { ...createEmptyPassCase(config), tags: keepShiftTags(state.passCase.tags) }; }, { rebuild: true });
+        store.update(state => {
+          const { keepTags, tags } = state.passCase;
+          state.passCase = { ...createEmptyPassCase(config), keepTags, tags: keepTags ? tags : keepShiftTags(tags) };
+        }, { rebuild: true });
       }
     };
   }

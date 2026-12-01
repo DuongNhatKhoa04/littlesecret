@@ -12,7 +12,7 @@
 
   function createEmptyPassCase(config) {
     const values = Object.fromEntries(Object.keys(config.fields).map(id => [id, '']));
-    return { team: defaultTeam(config).id, urgent: false, ...defaultSwitches(config), values, tags: emptyTags(config) };
+    return { team: defaultTeam(config).id, urgent: false, keepTags: false, ...defaultSwitches(config), values, tags: emptyTags(config) };
   }
 
   /** Tag chỉnh tay theo team: off = người ca này hôm nay nghỉ (bỏ tick), extra = người thêm vào (support thêm). */
@@ -32,6 +32,7 @@
     if (!raw || typeof raw !== 'object') return passCase;
     if (config.teams.some(team => team.id === raw.team)) passCase.team = raw.team;
     passCase.urgent = raw.urgent === true;
+    passCase.keepTags = raw.keepTags === true;
     Object.keys(config.switches).forEach(id => { passCase[id] = findOption(raw, config, id).id; });
     passCase.tags = sanitizeTags(raw.tags, config);
     const saved = raw.values && typeof raw.values === 'object' ? raw.values : {};

@@ -2,6 +2,10 @@
 
 Mỗi lần tăng `version` trong `config/app.js` thì thêm 1 dòng ở đầu ngày tương ứng: version · đổi gì (người dùng thấy gì) · mục REQUIREMENTS liên quan. Bản cũ hơn 2026-11-12 chưa ghi version, tóm tắt theo commit.
 
+## 2026-12-01
+
+- `v2026-12-01.1` · Chuyển case: ô tick **Giữ tag khi Ticket mới** cạnh nút Thêm tag; bật thì Alt+N / Ticket mới giữ nguyên người thêm tay và ô tick của mọi team. §22
+
 ## 2026-11-28
 
 - `v2026-11-28.4` · Phím tắt **Alt+G** = Copy để điền (nút ghi `Copy để điền (Alt+G)`); khóa thì báo lý do như Alt+1 / Alt+2. Ở Chuyển case không có Copy để điền nên Alt+G vẫn dành cho Gửi Telegram. §9
