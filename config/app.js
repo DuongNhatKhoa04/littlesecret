@@ -5,7 +5,7 @@
   const { setApp } = registry;
 
   setApp({
-    version: 'v2026-12-02.7',      // hiện cuối menu Khác để biết đang mở đúng bản mới
+    version: 'v2026-12-02.8',      // hiện cuối menu Khác để biết đang mở đúng bản mới
     autoCapitalize: true,         // tự viết hoa chữ cái đầu mỗi dòng (bỏ qua link, email, tên file, chữ như iPhone)
     debounceMs: 400,              // độ trễ cập nhật Kết quả (ms)
     offlineTiers: ['0.5', '1', '1.5', '2', '2.5', '3'],   // Tier trong hộp Lưu ticket ra file (chọn 1, bắt buộc)
@@ -93,6 +93,14 @@
         tooMany: 'Telegram báo gửi quá nhanh: chờ {seconds} giây rồi gửi lại.',
         other: 'Telegram báo lỗi: {detail}'
       }
+    },
+
+    // Tính point cuối tháng từ file CSV xuất từ ticket system (menu Khác). Point = số sau # ở cột Type (gõ thiếu # thì lấy số cuối).
+    // columns: tên cột trong file (đổi khi ticket system đổi tên cột). Outcome khác normalOutcome (vd "Completed by 2 staffs #2")
+    // tính điểm khác => vẫn cộng theo Type nhưng liệt kê riêng: tổng chỉ là ƯỚC TÍNH. Không lưu file / kết quả.
+    ticketPoints: {
+      columns: { id: 'ID', name: 'Name', type: 'Type', outcome: 'Outcome', resolvedAt: 'Resolved At' },
+      normalOutcome: 'Completed'
     },
 
     // Màu giao diện, chọn ở menu Khác (dùng chung với Sáng / Tối ở trên). Mục đầu là mặc định = màu trong styles/tokens.css.

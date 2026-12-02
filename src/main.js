@@ -43,6 +43,7 @@
   const staffService = A.staffService.createStaffService({ context, storage });
   const themeService = A.themeService.createThemeService({ context, storage });
   const paletteService = A.paletteService.createPaletteService({ context, storage });
+  const ticketPointsService = A.ticketPointsService.createTicketPointsService({ context, files });
   const summaryHistory = A.summaryHistoryService.createSummaryHistoryService({ context, storage });
   const offlineService = A.offlineService.createOfflineService({ context, store, session, files, images, outputService });
   const telegramService = A.telegramService.createTelegramService({ context, session, storage, staffService, images, outputService, bot: telegramBot });
@@ -51,6 +52,7 @@
   U.noticeBar.createNoticeBar({ root: $('#notices'), notices });
   U.themeToggle.createThemeToggle({ themeService });
   U.palettePicker.createPalettePicker({ paletteService });
+  U.pointsDialog.createPointsDialog({ ticketPointsService });
   const viewer = U.imageViewer.createImageViewer({ outputService });
   const imageZone = U.imageZone.createImageZone({ images, clipboard, screenCapture, openViewer: viewer.open });
   const checklistView = U.checklistView.createChecklistView({ session, ticketService, images, imageZone });

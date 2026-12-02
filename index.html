@@ -35,6 +35,7 @@
       <button type="button" class="ghost more-btn" id="moreBtn" popovertarget="moreMenu" aria-haspopup="menu">Khác <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>
       <div class="menu" id="moreMenu" popover>
         <button type="button" class="menu-item" id="tplSave" title="Lưu ticket hiện tại làm template, tên = title">Lưu ticket làm template</button>
+        <button type="button" class="menu-item" id="pointsOpen" title="Chọn file CSV xuất từ ticket system → ước tính point theo tháng (số sau # ở cột Type)">Tính point từ file CSV</button>
         <p class="menu-group">Khi ticket system không vào được</p>
         <button type="button" class="menu-item" id="offSave" title="Tải ticket này ra 1 file (kèm Business zipcode + Ticket type + Tier), có ảnh thì gói chung vào ZIP">Lưu ticket ra file</button>
         <button type="button" class="menu-item" id="offOpen" title="Chọn file .zip / .json đã tải bằng Lưu ticket ra file để nạp lại vào form, rồi Copy để điền">Mở file đã lưu</button>
@@ -153,6 +154,23 @@
   </div>
 </dialog>
 <!-- /personal -->
+
+<dialog id="pointsDlg" aria-label="Tính point từ file CSV">
+  <div class="dhead">
+    <b>Point cuối tháng (ước tính)</b><select class="text" id="pointsMonth" aria-label="Tháng" hidden></select>
+    <span class="spacer"></span>
+    <button type="button" class="ghost" id="pointsClose">Đóng</button>
+  </div>
+  <div class="points-body" id="pointsBody">
+    <div class="points-drop" id="pointsDrop">
+      <button type="button" class="copy" id="pointsPick">Chọn file CSV…</button>
+      <span class="status">hoặc kéo thả file vào đây. File xuất từ ticket system (Tickets_….csv); chỉ đọc trên máy, không lưu lại.</span>
+      <input type="file" id="pointsFile" accept=".csv,text/csv" hidden>
+    </div>
+    <p class="warn" id="pointsError" hidden></p>
+    <div id="pointsResult"></div>
+  </div>
+</dialog>
 
 <dialog id="tplDlg" aria-label="Template">
   <div class="dhead">
@@ -308,6 +326,8 @@
 <script src="src/domain/backup.js"></script>
 <script src="src/domain/sms.js"></script>
 <script src="src/domain/sms-segments.js"></script>
+<script src="src/domain/csv.js"></script>
+<script src="src/domain/ticket-points.js"></script>
 <script src="src/domain/sms-message.js"></script>
 <script src="src/domain/shipping.js"></script>
 <script src="src/domain/shipping-message.js"></script>
@@ -347,6 +367,7 @@
 <script src="src/application/notice-service.js"></script>
 <script src="src/application/theme-service.js"></script>
 <script src="src/application/palette-service.js"></script>
+<script src="src/application/ticket-points-service.js"></script>
 <script src="src/application/telegram-service.js"></script>
 <script src="src/application/phone-service.js"></script>
 <script src="src/application/summary-history-service.js"></script>
@@ -379,6 +400,7 @@
 <script src="src/ui/notice-bar.js"></script>
 <script src="src/ui/theme-toggle.js"></script>
 <script src="src/ui/palette-picker.js"></script>
+<script src="src/ui/points-dialog.js"></script>
 <script src="src/ui/telegram-dialog.js"></script>
 <script src="src/ui/category-combo.js"></script>
 <script src="src/ui/summary-combo.js"></script>

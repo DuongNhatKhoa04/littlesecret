@@ -28,6 +28,7 @@ Tài liệu này mô tả **hành vi hiện có** của tool, tới từng câu 
 | 23 | Sao lưu / khôi phục dữ liệu | Hiện hành |
 | 24 | Gửi Chuyển case qua bot Telegram | Hiện hành; bảo mật ở SECURITY.md §6 |
 | 25 | Bản cá nhân: Ticket report, bookmark lấy cả Business ZIP | Hiện hành, chỉ bản cá nhân |
+| 26 | Tính point cuối tháng từ file CSV (ước tính) | Hiện hành, bản team và bản cá nhân |
 
 ---
 
@@ -806,3 +807,18 @@ Chỉ có ở **bản cá nhân**: `index.html` trong repo và `release/ticket-w
 - Dán thông tin tiệm (§22.4) ở bản cá nhân nhận thêm trường `zip` → ô ZIP Code. Bản team vẫn bỏ ZIP.
 - Phải kéo lại bookmark từ hộp Cài bookmark của bản cá nhân.
 
+## 26. Tính point cuối tháng từ file CSV (ước tính)
+
+Có ở **cả bản team và bản cá nhân**. Menu `Khác` → **Tính point từ file CSV** → hộp **Point cuối tháng (ước tính)**.
+
+- Chọn file (`Chọn file CSV…`) hoặc kéo thả vào hộp: file CSV xuất từ ticket system (`Tickets_….csv`). File có vài dòng tiêu đề (`Tickets`, `Records exported: …`) trước dòng tên cột: tự tìm dòng có đủ cột `ID`, `Name`, `Type`, `Outcome`, `Resolved At` (`ticketPoints.columns` trong `config/app.js`).
+- **Point** của ticket = số sau `#` cuối cột **Type** (vd `TECH - ABC Support #0.5` → 0.5). Gõ thiếu `#` (vd `Setup Dual Pricing 0.5`) thì lấy số cuối. Không có số (vd `Tech - Request`) → không tính, liệt kê ở **Không có point ở Type**.
+- Nhóm theo **tháng của Resolved At** (`11/6/2026 10:42 AM` → 11/2026). File nhiều tháng → ô chọn tháng ở đầu hộp (mới nhất trước); 1 tháng thì ẩn ô này. Ngày không đọc được → nhóm `Không rõ tháng`.
+- Hiện cho tháng đang chọn:
+  - **Tổng point ước tính** · số ticket · tháng.
+  - **Theo mức point**: mỗi mức (0.5, 1, 1.5…) bao nhiêu ticket, tổng.
+  - **Case tính điểm khác (Outcome)**: ticket có Outcome khác `Completed` (`ticketPoints.normalOutcome`), vd `Completed by 2 staffs #2`. Vẫn **cộng point theo Type vào tổng** (nên tổng chỉ là ước tính), và ghi riêng: số case, tổng point của nhóm, tổng nếu bỏ hẳn nhóm này; bảng ID / Tên / Type / Point / Outcome để tự đối chiếu với điểm thật.
+  - **Theo Type**: mỗi Type bao nhiêu ticket, tổng (nhiều point nhất trước).
+- File không đủ cột → `File không có đủ cột …`; không có ticket → `File không có ticket nào.`; đọc không được → `Không đọc được file`. Báo lỗi thì xóa kết quả cũ.
+- **Không lưu gì**: file có tên tiệm / MID của merchant; chỉ đọc và tính trên máy, đóng hộp / F5 là mất, không gửi đi đâu (SECURITY.md).
+- Ví dụ file 11/2026 (279 ticket): 219.5 point; 17 case `Completed by 2 staffs #2` = 23 point (bỏ nhóm này: 196.5); 1 ticket `Tech - Request` không có point.

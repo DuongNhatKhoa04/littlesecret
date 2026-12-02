@@ -36,6 +36,10 @@
           reader.readAsDataURL(file);
         });
       },
+      /** null = không đọc được (vd file bị xóa / khóa sau khi chọn) */
+      async readText(file) {
+        try { return await file.text(); } catch (error) { return null; }
+      },
       /** undefined = file không phải JSON hợp lệ (file .zip: không có file .json hợp lệ bên trong) */
       async readJson(file) {
         try { return JSON.parse(await jsonText(file)); } catch (error) { return undefined; }

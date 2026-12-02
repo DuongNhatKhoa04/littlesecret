@@ -4,6 +4,7 @@ Mỗi lần tăng `version` trong `config/app.js` thì thêm 1 dòng ở đầu 
 
 ## 2026-12-02
 
+- `v2026-12-02.8` · **Tính point từ file CSV** (menu Khác, bản team + cá nhân): chọn / kéo thả file CSV xuất từ ticket system → tổng point ước tính theo tháng (số sau # ở cột Type), theo mức point, theo Type; case Outcome khác (vd `Completed by 2 staffs #2`) liệt kê riêng + tổng nếu bỏ nhóm này; ticket không có point tách riêng. Không lưu gì. §26
 - `v2026-12-02.7` · Bản cá nhân: phím mở hộp **Ticket report** đổi từ `Alt+R` thành `Alt+H` (`openKey` trong `config/personal.js`). Bản team không đổi.
 - `v2026-12-02.6` · Bản team (`release/ticket-writer.html`) không còn dòng code nào của tính năng cá nhân: code cá nhân trong file JS dùng chung bọc `// personal:start` … `// personal:end` và bị cắt khi build; CSS Report tách ra `styles/report.css`; build dừng nếu bản team còn tên hàm / selector cá nhân. Người dùng bản team không thấy gì khác. §25
 - `v2026-12-02.5` · Ticket report (bản cá nhân): dán link copy từ thanh địa chỉ Chrome / Edge → lấy luôn tiêu đề trang (vd `Ticket 354773: LUXURY NAILS AND HAIR`), hiện `Tên: …` dưới ô link; danh sách và file HTML hiện tên thay link (link nằm trong tên, như ô hyperlink của Excel). §25.1
