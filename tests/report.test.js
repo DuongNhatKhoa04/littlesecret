@@ -162,4 +162,15 @@
     result.service.add({ link: 'd', point: 1 });
     assertEqual(result.downloads.map(item => item.fileName).slice(2), ['ticket-report-2026-12-16.json']);
   });
+
+  test('report tên ticket: title (tiêu đề trang khi dán link) lưu gọn 1 dòng, trống thì không lưu; HTML hiện tên, link nằm trong href', () => {
+    const result = setup(null);
+    result.service.add({ link: 'https://portal/v2/helpdesk/ticket/354773', point: 1.5, title: '  Ticket 354773:\n LUXURY NAILS AND HAIR ' });
+    result.service.add({ link: 'https://portal/t/2', point: 1, title: ' ' });
+    const entries = saved(result).months['2026-12'].entries;
+    assertEqual([entries[0].title, 'title' in entries[1]], ['Ticket 354773: LUXURY NAILS AND HAIR', false]);
+    const { html } = buildReportHtml({ month: '2026-12', data: { target: 0, workingDays: 0, entries } });
+    assert(html.includes('<a href="https://portal/v2/helpdesk/ticket/354773" target="_blank" rel="noopener noreferrer">Ticket 354773: LUXURY NAILS AND HAIR</a>'), 'hiện tên, href là link');
+    assert(html.includes('>https://portal/t/2</a>'), 'không tên thì hiện link');
+  });
 })(window.TW);

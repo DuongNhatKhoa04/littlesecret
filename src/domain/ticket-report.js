@@ -5,8 +5,10 @@
   const MONTH_PATTERN = /^\d{4}-\d{2}$/;
   const MAX_LINK_LENGTH = 500;
   const MAX_NOTE_LENGTH = 3000;
+  const MAX_TITLE_LENGTH = 300;
 
-  /** @typedef {{ link: string, point: number, at: number, note?: string }} ReportEntry   note: chỉ có khi có ghi chú */
+  /** @typedef {{ link: string, point: number, at: number, title?: string, note?: string }} ReportEntry
+   *  title: tên hiện thay link (tiêu đề trang, vd `Ticket 354773: LUXURY NAILS`) · note: ghi chú. Chỉ có khi không trống */
   /** @typedef {{ target: number, workingDays: number, entries: ReportEntry[], exported: boolean }} ReportMonth
    *  workingDays: số ngày đi làm trong tháng (0 = chưa nhập) · exported = đã tự tải file HTML khi hết tháng */
   /** @typedef {{ months: Object<string, ReportMonth>, archived: Object<string, string>, backupDay: string }} Report
@@ -21,10 +23,13 @@
     return monthKey(new Date(year, month - 1 + delta, 1));
   }
 
-  /** Note trống thì không lưu trường note (dữ liệu cũ không có note vẫn giống hệt). */
-  function toEntry({ link, point, at, note }) {
-    const text = typeof note === 'string' ? note.trim().slice(0, MAX_NOTE_LENGTH) : '';
-    return { link: link.trim().slice(0, MAX_LINK_LENGTH), point, at, ...(text ? { note: text } : {}) };
+  const cleanText = (value, max) => (typeof value === 'string' ? value.trim().slice(0, max) : '');
+
+  /** title / note trống thì không lưu trường đó (dữ liệu cũ không có vẫn giống hệt). */
+  function toEntry({ link, point, at, title, note }) {
+    const name = cleanText(title, MAX_TITLE_LENGTH).replace(/\s+/g, ' ');
+    const text = cleanText(note, MAX_NOTE_LENGTH);
+    return { link: link.trim().slice(0, MAX_LINK_LENGTH), point, at, ...(name ? { title: name } : {}), ...(text ? { note: text } : {}) };
   }
 
   const isNumber = (value) => typeof value === 'number' && Number.isFinite(value) && value >= 0;
@@ -53,9 +58,9 @@
   const withMonth = (report, key, change) =>
     ({ ...report, months: { ...report.months, [key]: change(report.months[key] || emptyMonth()) } });
 
-  /** @param {{ month: string, link: string, point: number, at: number, note?: string }} input */
-  function addEntry(report, { month, link, point, at, note }) {
-    return withMonth(report, month, data => ({ ...data, entries: [...data.entries, toEntry({ link, point, at, note })] }));
+  /** @param {{ month: string, link: string, point: number, at: number, title?: string, note?: string }} input */
+  function addEntry(report, { month, link, point, at, title, note }) {
+    return withMonth(report, month, data => ({ ...data, entries: [...data.entries, toEntry({ link, point, at, title, note })] }));
   }
 
   /** Xóa 1 dòng theo giờ ghi (người bấm không ghi được 2 dòng cùng 1 ms). */

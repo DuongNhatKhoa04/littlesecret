@@ -758,7 +758,14 @@
       check('Report: Alt+R mở hộp, con trỏ ở ô link', $('#reportDlg').open && focused() === 'reportLink', focused());
       const rowsBefore = $$('#reportList .report-row').length;
       const copiesBefore = copiedTexts.length;
-      type($('#reportLink'), 'https://smoke/ticket/' + Date.now());
+      // Copy ở thanh địa chỉ Chrome: clipboard có HTML <a href=link>tiêu đề trang</a> => ô link nhận link, dòng Tên hiện tiêu đề
+      const smokeLink = 'https://smoke/ticket/' + Date.now();
+      const linkData = new DataTransfer();
+      linkData.setData('text/plain', smokeLink);
+      linkData.setData('text/html', `<a href="${smokeLink}">Ticket 1: SMOKE NAILS</a>`);
+      $('#reportLink').dispatchEvent(new ClipboardEvent('paste', { clipboardData: linkData, bubbles: true, cancelable: true }));
+      check('Report: dán link có tiêu đề trang => ô link là URL, hiện Tên: tiêu đề', $('#reportLink').value === smokeLink && !$('#reportTitle').hidden &&
+        $('#reportTitle').textContent === 'Tên: Ticket 1: SMOKE NAILS', [$('#reportLink').value, $('#reportTitle').textContent]);
       $('#reportNote').value = 'smoke note';
       const reportDownloads = [];
       const realAnchorClick = HTMLAnchorElement.prototype.click;
@@ -768,7 +775,7 @@
       HTMLAnchorElement.prototype.click = realAnchorClick;
       check('Report: ticket đầu tiên trong ngày tự tải file ticket-report-YYYY-MM-DD.json', reportDownloads.length === 1 && /^ticket-report-\d{4}-\d{2}-\d{2}\.json$/.test(reportDownloads[0]), reportDownloads);
       check('Report: Alt+2 lưu với point thứ 2 kèm note, xóa ô link + note, không chạy Copy nội dung (Alt+2 của trang)',
-        $$('#reportList .report-row').length === rowsBefore + 1 && $('#reportLink').value === '' && $('#reportNote').value === '' && $('#reportList .report-note').textContent === 'smoke note' && copiedTexts.length === copiesBefore &&
+        $$('#reportList .report-row').length === rowsBefore + 1 && $('#reportLink').value === '' && $('#reportNote').value === '' && $('#reportList .report-note').textContent === 'smoke note' && $('#reportList .report-text a').textContent === 'Ticket 1: SMOKE NAILS' && $('#reportTitle').hidden && copiedTexts.length === copiesBefore &&
         $('#reportList .report-row b').textContent === '1', [$$('#reportList .report-row').length, rowsBefore, copiedTexts.length - copiesBefore]);
       $('#reportTarget').value = '250';
       $('#reportTarget').dispatchEvent(new Event('change'));

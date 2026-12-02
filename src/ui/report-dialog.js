@@ -21,6 +21,28 @@
     const dialog = $('#reportDlg');
     const link = $('#reportLink');
     const note = $('#reportNote');
+    const titleLine = $('#reportTitle');
+    let pastedTitle = '';   // tiêu đề trang đi kèm link khi dán (copy từ thanh địa chỉ Chrome / Edge)
+
+    function setTitle(text) {
+      pastedTitle = text;
+      titleLine.textContent = text ? `Tên: ${text}` : '';
+      titleLine.hidden = !text;
+    }
+
+    /**
+     * Copy link ở thanh địa chỉ, Chrome / Edge gửi kèm HTML <a href="link">tiêu đề trang</a> (Excel / Sheets nhờ đó hiện tên tiệm).
+     * Lấy link http(s) đầu tiên + chữ của nó. Không có HTML (gõ tay, copy chữ thường) thì để trình duyệt dán như cũ.
+     */
+    function pasteLink(event) {
+      const html = event.clipboardData && event.clipboardData.getData('text/html');
+      const anchor = html && [...new DOMParser().parseFromString(html, 'text/html').querySelectorAll('a[href]')].find(node => isSafeLink(node.href));
+      if (!anchor) { setTitle(''); return; }
+      event.preventDefault();
+      link.value = anchor.href;
+      const text = anchor.textContent.trim();
+      setTitle(text === anchor.href ? '' : text);
+    }
     const monthSelect = $('#reportMonth');
     const target = $('#reportTarget');
     const workingDays = $('#reportDays');
@@ -31,12 +53,13 @@
     })));
 
     function save(point, allowDuplicate = false) {
-      const result = reportService.add({ link: link.value, point, note: note.value, allowDuplicate });
+      const result = reportService.add({ link: link.value, point, title: pastedTitle, note: note.value, allowDuplicate });
       if (result === 'duplicate') { if (confirm(MESSAGES.duplicate(link.value.trim()))) save(point, true); return; }
       if (result === 'empty') { alert(MESSAGES.empty); link.focus(); return; }
       if (result === 'unsaved') alert(MESSAGES.unsaved);
       link.value = '';
       note.value = '';
+      setTitle('');
       link.focus();
       flash($('#reportStatus'), `Đã ghi ${formatPoints(point)} point ✓`);
       shownMonth = reportService.current();
@@ -46,13 +69,13 @@
     function entryRow(month, entry, editable) {
       const at = new Date(entry.at);
       const row = el('div', 'report-row');
-      const anchor = el('a', '', entry.link);
-      if (isSafeLink(entry.link)) Object.assign(anchor, { href: entry.link, target: '_blank', rel: 'noopener noreferrer' });
+      const anchor = el('a', '', entry.title || entry.link);
+      if (isSafeLink(entry.link)) Object.assign(anchor, { href: entry.link, target: '_blank', rel: 'noopener noreferrer', title: entry.link });
       const text = el('div', 'report-text');
       text.append(anchor);
       if (entry.note) text.append(el('div', 'report-note', entry.note));
       row.append(el('span', 'status', `${pad(at.getDate())}/${pad(at.getMonth() + 1)} ${pad(at.getHours())}:${pad(at.getMinutes())}`), text, el('b', '', formatPoints(entry.point)));
-      if (editable) row.append(button('del', '×', { title: 'Xóa dòng này', onClick: () => { if (confirm(`Xóa ${entry.link}?`)) { reportService.remove(month, entry.at); render(); } } }));
+      if (editable) row.append(button('del', '×', { title: 'Xóa dòng này', onClick: () => { if (confirm(`Xóa ${entry.title || entry.link}?`)) { reportService.remove(month, entry.at); render(); } } }));
       return row;
     }
 
@@ -115,6 +138,8 @@
       event.preventDefault();
       open();
     });
+    link.addEventListener('paste', pasteLink);
+    link.addEventListener('input', (event) => { if (event.inputType !== 'insertFromPaste') setTitle(''); });   // sửa tay link => tên cũ không còn đúng
     $('#reportBtn').addEventListener('click', open);
     $('#reportClose').addEventListener('click', () => dialog.close());
     $('#reportBackup').addEventListener('click', () => { reportService.backupNow(); flash($('#reportBackup'), 'Đã tải ✓'); });

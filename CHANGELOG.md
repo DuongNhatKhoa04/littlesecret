@@ -4,6 +4,7 @@ Mỗi lần tăng `version` trong `config/app.js` thì thêm 1 dòng ở đầu 
 
 ## 2026-12-02
 
+- `v2026-12-02.5` · Ticket report (bản cá nhân): dán link copy từ thanh địa chỉ Chrome / Edge → lấy luôn tiêu đề trang (vd `Ticket 354773: LUXURY NAILS AND HAIR`), hiện `Tên: …` dưới ô link; danh sách và file HTML hiện tên thay link (link nằm trong tên, như ô hyperlink của Excel). §25.1
 - `v2026-12-02.4` · Ticket report (bản cá nhân): nút **Sao lưu ngay** tải file `ticket-report-YYYY-MM-DD.json` đủ mọi ticket tới giờ (bấm cuối ca); tự tải ở ticket đầu ngày vẫn giữ. §25.1
 - `v2026-12-02.3` · Ticket report (bản cá nhân): ô **Note** tùy chọn dưới ô link, lưu cùng ticket khi chọn point (`Alt+1…9` chạy cả khi đang gõ note); note hiện dưới link trong danh sách và file HTML. §25.1
 - `v2026-12-02.2` · Ticket report (bản cá nhân): ô **Số ngày làm** từng tháng → dòng KPI (point / ngày = target ÷ số ngày làm, làm tròn lên như file Excel; ngày đã làm; còn thiếu bao nhiêu point; cần bao nhiêu point / ngày cho số ngày còn lại), file HTML có thêm KPI / ngày và ngày đã làm. Ticket đầu tiên mỗi ngày tự tải `ticket-report-YYYY-MM-DD.json` (toàn bộ report; không lưu được trong trình duyệt thì tải ngay); nút **Nhập file report** gộp file đó lại (không xóa gì). §25.1

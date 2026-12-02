@@ -25,15 +25,16 @@ table{width:100%;border-collapse:collapse;margin-top:16px}td,th{padding:6px 8px;
 
   const isSafeLink = (link) => SAFE_LINK.test(link);
 
-  function linkCell(link) {
-    const text = escapeHtml(link);
-    return isSafeLink(link) ? `<a href="${text}" target="_blank" rel="noopener noreferrer">${text}</a>` : text;
+  /** Có tên (title) thì hiện tên, link nằm trong href như ô hyperlink của Excel. */
+  function linkCell({ link, title }) {
+    const text = escapeHtml(title || link);
+    return isSafeLink(link) ? `<a href="${escapeHtml(link)}" target="_blank" rel="noopener noreferrer">${text}</a>` : text;
   }
 
   function entryRow(entry, index) {
     const at = new Date(entry.at);
     const when = `${pad(at.getDate())}/${pad(at.getMonth() + 1)} ${pad(at.getHours())}:${pad(at.getMinutes())}`;
-    return `<tr><td>${index + 1}</td><td>${when}</td><td>${linkCell(entry.link)}${entry.note ? `<div class="note">${escapeHtml(entry.note)}</div>` : ''}</td><td>${formatPoints(entry.point)}</td></tr>`;
+    return `<tr><td>${index + 1}</td><td>${when}</td><td>${linkCell(entry)}${entry.note ? `<div class="note">${escapeHtml(entry.note)}</div>` : ''}</td><td>${formatPoints(entry.point)}</td></tr>`;
   }
 
   /**
@@ -56,7 +57,7 @@ table{width:100%;border-collapse:collapse;margin-top:16px}td,th{padding:6px 8px;
 <div class="days">${days.map((value, day) => `<div style="height:${value / maxDay * 100}%" title="Ngày ${day + 1}: ${formatPoints(value)} point"></div>`).join('')}</div>
 <div class="labels">${days.map((_, day) => `<span>${day + 1}</span>`).join('')}</div>
 <h2>Ticket</h2>
-<table><thead><tr><th>#</th><th>Ngày giờ</th><th>Link / Note</th><th>Point</th></tr></thead><tbody>${entries.map(entryRow).join('')}</tbody></table>
+<table><thead><tr><th>#</th><th>Ngày giờ</th><th>Ticket / Note</th><th>Point</th></tr></thead><tbody>${entries.map(entryRow).join('')}</tbody></table>
 </body></html>`;
     return { fileName: `ticket-report-${month}.html`, html };
   }

@@ -89,12 +89,12 @@
        * Lưu được thì xong ticket đầu tiên trong ngày tự tải file sao lưu.
        * @returns {'saved'|'unsaved'|'empty'|'duplicate'}   unsaved = không lưu được xuống máy, đã tải file sao lưu thay
        */
-      add({ link, point, note = '', allowDuplicate = false }) {
+      add({ link, point, title = '', note = '', allowDuplicate = false }) {
         if (!link.trim()) return 'empty';
         const month = current();
         if (!allowDuplicate && R.hasLink(report.months[month] || R.emptyMonth(), link)) return 'duplicate';
         // Không lưu được xuống máy: tải file ngay, đóng trang là mất
-        if (!commit(R.addEntry(report, { month, link, point, note, at: now().getTime() }))) { downloadBackup(); return 'unsaved'; }
+        if (!commit(R.addEntry(report, { month, link, point, title, note, at: now().getTime() }))) { downloadBackup(); return 'unsaved'; }
         backupDaily();
         return 'saved';
       },
