@@ -6,12 +6,12 @@
   const { setPersonal } = registry;
 
   setPersonal({
-    // Ticket report: dán link ticket + chọn point. Mở bằng nút Report hoặc Alt+R; trong hộp Alt+1… = chọn point thứ 1… và lưu luôn.
+    // Ticket report: dán link ticket + chọn point. Mở bằng nút Report hoặc Alt+H; trong hộp Alt+1… = chọn point thứ 1… và lưu luôn.
     report: {
       storageKey: 'ticketWriter.report.v1',   // KHÔNG ĐỔI: đổi là mất số liệu đã ghi
       points: [0.5, 1, 1.5, 2, 2.5, 3, 3.5, 4, 5],   // nút point (giống thang trong Ticket Report.xlsx), thứ tự = Alt+1…Alt+9
       keepMonths: 3,                          // giữ nguyên 3 tháng gần nhất (kể cả tháng này); cũ hơn thì nén gzip, vẫn giữ mãi
-      openKey: 'r'                            // Alt+R mở hộp Ticket report
+      openKey: 'h'                            // Alt+H mở hộp Ticket report
     },
 
     // Bookmark "Lấy thông tin tiệm": trang Lead lấy thêm Business ZIP (bản team không lấy). Đổi ở đây thì phải kéo lại bookmark.

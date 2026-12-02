@@ -786,7 +786,7 @@ Chỉ có ở **bản cá nhân**: `index.html` trong repo và `release/ticket-w
 
 ### 25.1 Ticket report
 
-- Nút **Report** ở header hoặc `Alt+R` (chạy cả khi đang gõ, cả khi hộp khác đang mở) → hộp **Ticket report**, con trỏ ở ô link, đang xem tháng hiện tại.
+- Nút **Report** ở header hoặc `Alt+H` (chạy cả khi đang gõ, cả khi hộp khác đang mở) → hộp **Ticket report**, con trỏ ở ô link, đang xem tháng hiện tại.
 - Dán link → bấm 1 nút point (`config/personal.js` → `report.points`, hiện `0.5 1 1.5 2 2.5 3 3.5 4 5`) hoặc `Alt+1…9` (point thứ 1…9) = **lưu luôn** vào tháng hiện tại (theo giờ máy) kèm giờ ghi; ô link xóa trống, con trỏ ở lại ô link để dán tiếp. Trong hộp, `Alt+1…4` không chạy Copy của trang.
 - **Tên ticket**: Ctrl+V link copy từ thanh địa chỉ Chrome / Edge (clipboard có kèm HTML `<a href=link>tiêu đề trang</a>`, giống cách Excel / Sheets hiện tên) → ô link nhận URL, dưới ô hiện `Tên: <tiêu đề>` (vd `Ticket 354773: LUXURY NAILS AND HAIR`), lưu cùng ticket (gọn 1 dòng, tối đa 300 ký tự). Dán chữ thường / gõ tay / sửa tay ô link → không có tên. Danh sách và file HTML hiện tên thay link (link vẫn là địa chỉ khi bấm, rê chuột thấy link); không có tên thì hiện link.
 - Ô **Note** (tùy chọn, nhiều dòng) dưới ô link: lưu cùng ticket khi chọn point (`Alt+1…9` chạy cả khi đang gõ trong ô Note), lưu xong xóa trống. Note trống thì không lưu. Note hiện dưới link trong danh sách, trong file HTML (cột `Link / Note`) và trong file JSON.

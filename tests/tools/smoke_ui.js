@@ -753,9 +753,9 @@
 
     // Ticket report: chỉ bản cá nhân (index.html, release/ticket-writer-personal.html); bản team không có gì
     if ($('#reportBtn')) {
-      key(document.body, { key: 'r', altKey: true });
+      key(document.body, { key: 'h', altKey: true });
       await wait(50);
-      check('Report: Alt+R mở hộp, con trỏ ở ô link', $('#reportDlg').open && focused() === 'reportLink', focused());
+      check('Report: Alt+H mở hộp, con trỏ ở ô link', $('#reportDlg').open && focused() === 'reportLink', focused());
       const rowsBefore = $$('#reportList .report-row').length;
       const copiesBefore = copiedTexts.length;
       // Copy ở thanh địa chỉ Chrome: clipboard có HTML <a href=link>tiêu đề trang</a> => ô link nhận link, dòng Tên hiện tiêu đề
