@@ -1,7 +1,9 @@
 """Đóng gói 1 file HTML gộp toàn bộ CSS + JS, bỏ comment (dev tool, không bắt buộc). Ra 2 bản:
 
 Dùng:  python tests/tools/build_release.py
-Ra:    release/ticket-writer.html           bản TEAM (gửi đồng nghiệp): bỏ mọi dòng giữa <!-- personal --> … <!-- /personal --> trong index.html
+Ra:    release/ticket-writer.html           bản TEAM (gửi đồng nghiệp / nộp công ty): bỏ mọi dòng giữa <!-- personal --> … <!-- /personal -->
+                                            trong index.html và mọi đoạn // personal:start … // personal:end trong file JS; còn chữ nào
+                                            trong TEAM_FORBIDDEN (tên tính năng cá nhân) thì dừng, không ra file
        release/ticket-writer-personal.html  bản CÁ NHÂN: giữ cả khối đó (Ticket report, bookmark lấy cả Business ZIP)
        Double-click là chạy, không cần folder src/ config/ styles/.
 Kiểm tra bản gộp:  python tests/tools/smoke_ui.py release/ticket-writer.html  (và release/ticket-writer-personal.html)
@@ -18,6 +20,11 @@ import sys
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 OUTPUTS = {False: ROOT / "release" / "ticket-writer.html", True: ROOT / "release" / "ticket-writer-personal.html"}
 PERSONAL_BLOCK = re.compile(r"[ \t]*<!-- personal -->.*?<!-- /personal -->[ \t]*\n?", re.S)
+# Trong file JS dùng chung: đoạn chỉ bản cá nhân có, nằm giữa 2 dòng comment này (bản team cắt bỏ trước khi gộp)
+PERSONAL_JS = re.compile(r"[ \t]*// personal:start[^\n]*\n.*?[ \t]*// personal:end[^\n]*\n", re.S)
+# Bản team không được còn chữ nào trong số này (tên hàm / id / selector của tính năng cá nhân); còn thì dừng, không ra file
+TEAM_FORBIDDEN = ["personal", "ticketReport", "reportDialog", "reportService", "textPacker", "reportDlg", "reportBtn",
+                  "ticket-report", "report-body", "react-select", "zipPattern", "leadZip", "shopInfoFields"]
 
 STYLE_TAG = re.compile(r'<link rel="stylesheet" href="([^"]+)">\n?')
 SCRIPT_TAG = re.compile(r'<script src="([^"]+)"></script>\n?')
@@ -129,6 +136,21 @@ def safe_inline(code):
     return code.replace("</script", "<\\/script").replace("<!--", "<\\!--")
 
 
+def read_js(path, personal):
+    """Bản team: cắt đoạn personal:start … personal:end. Đánh dấu lệch cặp thì dừng (cắt sai = lộ code hoặc hỏng JS)."""
+    source = (ROOT / path).read_text(encoding="utf-8")
+    if source.count("// personal:start") != source.count("// personal:end"):
+        sys.exit("%s: số dòng // personal:start và // personal:end không bằng nhau" % path)
+    return source if personal else PERSONAL_JS.sub("", source)
+
+
+def check_team_leak(html):
+    found = [word for word in TEAM_FORBIDDEN if word.lower() in html.lower()]
+    if found:
+        sys.exit("Bản team còn chữ của tính năng cá nhân: %s. Bọc code đó bằng // personal:start … // personal:end "
+                 "(hoặc <!-- personal --> trong index.html)." % ", ".join(found))
+
+
 def build(personal):
     out = OUTPUTS[personal]
     html = (ROOT / "index.html").read_text(encoding="utf-8")
@@ -137,7 +159,7 @@ def build(personal):
     styles = STYLE_TAG.findall(html)
     scripts = SCRIPT_TAG.findall(html)
     css = "".join(inline_urls(strip_css((ROOT / href).read_text(encoding="utf-8")), ROOT / href) for href in styles)
-    js = "".join(strip_js((ROOT / src).read_text(encoding="utf-8")) for src in scripts)
+    js = "".join(strip_js(read_js(src, personal)) for src in scripts)
 
     html = HTML_COMMENT.sub("", html)
     html = STYLE_TAG.sub("", html, count=len(styles) - 1)
@@ -145,6 +167,8 @@ def build(personal):
     html = SCRIPT_TAG.sub("", html, count=len(scripts) - 1)
     html = SCRIPT_TAG.sub(lambda _: "<script>\n" + safe_inline(js) + "</script>\n", html)
     html = re.sub(r"\n{3,}", "\n\n", html)
+    if not personal:
+        check_team_leak(html)
 
     out.parent.mkdir(exist_ok=True)
     out.write_text(html, encoding="utf-8", newline="\n")
@@ -155,5 +179,7 @@ def build(personal):
 
 
 if __name__ == "__main__":
+    sys.stdout.reconfigure(encoding="utf-8")
+    sys.stderr.reconfigure(encoding="utf-8")
     build(personal=False)
     build(personal=True)

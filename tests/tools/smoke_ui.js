@@ -317,7 +317,7 @@
     await settle();
     // Ctrl+V chữ do bookmark "Lấy thông tin tiệm" copy (đọc clipboard thật thì headless bị chặn): điền form, không dán thô vào ô
     // Bản team bỏ ZIP (FRT tự hỏi); bản cá nhân (config/personal.js) nhận ZIP
-    const pastedZip = TW.registry.personal() ? '75001' : '';
+    const pastedZip = typeof TW.registry.personal === 'function' ? '75001' : '';
     const zipLine = pastedZip ? '\nZipcode: ' + pastedZip : '';
     const shopData = new DataTransfer();
     shopData.setData('text/plain', JSON.stringify({ app: 'ticket-writer-shop', lead: 'https://portal/lead/1', shop: 'SMOKE NAILS', mid: '123', zip: '75001' }));
@@ -794,7 +794,7 @@
       check('Report: nén gzip thật (CompressionStream) giải nén lại đúng', !!packed && await packer.unpack(packed) === '{"link":"https://t/1 ✓"}', packed);
       $('#reportClose').click();
     } else {
-      check('Bản team: không có hộp Report, không có config cá nhân', !$('#reportDlg') && !TW.registry.personal(), null);
+      check('Bản team: không có hộp Report, code cá nhân đã cắt khỏi bản gộp (không có registry.personal, ticketReport, textPacker)', !$('#reportDlg') && !$('#reportBtn') && !('personal' in TW.registry) && !TW.domain.ticketReport && !TW.infra.textPacker && !TW.application.ticketReportService, null);
     }
   } catch (error) {
     log.push('FAIL exception :: ' + error.stack);

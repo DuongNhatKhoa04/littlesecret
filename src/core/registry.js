@@ -14,7 +14,9 @@
   let reviewConfig = null;
   let passCaseConfig = null;
   let notificationConfig = null;
-  let personalConfig = null;   // null = bản team (không có config/personal.js)
+  // personal:start — bản team: build_release.py cắt bỏ mọi đoạn personal:start … personal:end (REQUIREMENTS §25)
+  let personalConfig = null;
+  // personal:end
 
   function claimItemIds(key, checklist) {
     checklist.groups.forEach(group => group.items.forEach(item => {
@@ -41,7 +43,9 @@
     setReview(config) { reviewConfig = config; },
     setPassCase(config) { passCaseConfig = config; },
     setNotifications(config) { notificationConfig = config; },
+    // personal:start
     setPersonal(config) { personalConfig = config; },
+    // personal:end
     addTicket(key, definition) { addType('ticket', key, definition); },
     addSetup(key, definition) { addType('setup', key, definition); },
     app: () => appConfig,
@@ -51,7 +55,9 @@
     review: () => reviewConfig,
     passCase: () => passCaseConfig,
     notifications: () => notificationConfig,
+    // personal:start
     personal: () => personalConfig,
+    // personal:end
     type: (key) => types.get(key) || types.get(formerKeys.get(key)) || null,
     types: (group) => [...types.values()].filter(type => !group || type.group === group)
   };

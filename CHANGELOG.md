@@ -4,6 +4,7 @@ Mỗi lần tăng `version` trong `config/app.js` thì thêm 1 dòng ở đầu 
 
 ## 2026-12-02
 
+- `v2026-12-02.6` · Bản team (`release/ticket-writer.html`) không còn dòng code nào của tính năng cá nhân: code cá nhân trong file JS dùng chung bọc `// personal:start` … `// personal:end` và bị cắt khi build; CSS Report tách ra `styles/report.css`; build dừng nếu bản team còn tên hàm / selector cá nhân. Người dùng bản team không thấy gì khác. §25
 - `v2026-12-02.5` · Ticket report (bản cá nhân): dán link copy từ thanh địa chỉ Chrome / Edge → lấy luôn tiêu đề trang (vd `Ticket 354773: LUXURY NAILS AND HAIR`), hiện `Tên: …` dưới ô link; danh sách và file HTML hiện tên thay link (link nằm trong tên, như ô hyperlink của Excel). §25.1
 - `v2026-12-02.4` · Ticket report (bản cá nhân): nút **Sao lưu ngay** tải file `ticket-report-YYYY-MM-DD.json` đủ mọi ticket tới giờ (bấm cuối ca); tự tải ở ticket đầu ngày vẫn giữ. §25.1
 - `v2026-12-02.3` · Ticket report (bản cá nhân): ô **Note** tùy chọn dưới ô link, lưu cùng ticket khi chọn point (`Alt+1…9` chạy cả khi đang gõ note); note hiện dưới link trong danh sách và file HTML. §25.1

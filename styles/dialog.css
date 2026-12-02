@@ -49,18 +49,3 @@ dialog::backdrop { background: rgba(0, 0, 0, .4); }
 .phone-body > p:first-child { text-align: left; }
 .phone-qr { width: min(300px, 70vw); height: auto; image-rendering: pixelated; border-radius: var(--radius); }
 .phone-link { margin: 8px 0 0; font: 13px/1.4 ui-monospace, "Cascadia Mono", Consolas, monospace; white-space: pre-line; overflow-wrap: anywhere; user-select: all; }
-
-/* Ticket report (bản cá nhân) */
-.report-body { display: flex; flex-direction: column; gap: 10px; min-height: 0; overflow: auto; padding: 12px 16px; }
-.report-body #reportLink, .report-body #reportNote { width: 100%; }
-.report-body #reportNote { resize: vertical; font: inherit; }
-.report-stats { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
-.report-stats input { width: 90px; margin-left: 6px; }
-.report-kpi { margin: 0; font-weight: 600; }
-.report-title { margin: -4px 0 0; font-size: 13px; color: var(--muted); }
-.report-body progress { width: 100%; accent-color: var(--accent); }
-.report-list { min-height: 80px; }
-.report-row { display: flex; align-items: center; gap: 10px; padding: 4px 0; border-bottom: 1px solid var(--line); }
-.report-text { flex: 1; min-width: 0; overflow-wrap: anywhere; }
-.report-note { color: var(--muted); font-size: 13px; white-space: pre-wrap; }
-.report-row .del { height: 28px; }

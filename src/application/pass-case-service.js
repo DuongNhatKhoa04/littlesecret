@@ -36,7 +36,11 @@
        * Ô nhập tự giữ giá trị => không dựng lại form, UI tự đặt lại chữ trong ô. Trả về id các trường đã điền.
        */
       fillShopInfo(raw) {
-        const info = sanitizeShopInfo(raw, context.personal ? context.personal.shopInfoFields : []) || {};
+        let extraFields = [];
+        // personal:start
+        extraFields = context.personal.shopInfoFields;
+        // personal:end
+        const info = sanitizeShopInfo(raw, extraFields) || {};
         const ids = Object.keys(info).filter(id => id in config.fields);
         if (ids.length) store.update(state => { ids.forEach(id => { state.passCase.values[id] = info[id]; }); }, {});
         return ids;

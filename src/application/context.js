@@ -12,7 +12,9 @@
       shipping: registry.shipping(),
       review: registry.review(),
       passCase: registry.passCase(),
+      // personal:start
       personal: registry.personal(),
+      // personal:end
       tickets: registry.types('ticket'),
       setups: registry.types('setup'),
       blockKeys: collectBlockKeys(registry.types()),

@@ -779,7 +779,10 @@ Cả team dùng chung 1 bot. Nút **Gửi Telegram** cạnh `Copy nội dung` �
 
 ## 25. Bản cá nhân: Ticket report, bookmark lấy cả Business ZIP
 
-Chỉ có ở **bản cá nhân**: `index.html` trong repo và `release/ticket-writer-personal.html`. Mọi dòng giữa `<!-- personal -->` … `<!-- /personal -->` trong `index.html` (nút, hộp, `config/personal.js`, file JS của report) bị `build_release.py` bỏ khi tạo bản team `release/ticket-writer.html`; bản team chạy y như trước (`registry.personal()` = null). Gửi cả folder source cho đồng nghiệp = gửi luôn bản cá nhân.
+Chỉ có ở **bản cá nhân**: `index.html` trong repo và `release/ticket-writer-personal.html`. Bản team `release/ticket-writer.html` **không chứa dòng code nào** của các tính năng này (nộp cho công ty không lộ):
+- `build_release.py` bỏ mọi dòng giữa `<!-- personal -->` … `<!-- /personal -->` trong `index.html` (nút, hộp, `config/personal.js`, `styles/report.css`, file JS riêng của report) và mọi đoạn `// personal:start` … `// personal:end` trong file JS dùng chung (`registry.personal`, `context.personal`, phần nối trong `main.js`, ZIP trong bookmark, trường nhận thêm khi Dán thông tin tiệm).
+- Đánh dấu lệch cặp → dừng. Bản team còn chữ nào trong `TEAM_FORBIDDEN` (tên hàm / id / selector cá nhân) → dừng, không ra file.
+- Thêm code cá nhân vào file dùng chung: bọc bằng 2 dòng comment trên, code bên trong không được kiểm tra null (bản cá nhân luôn có `config/personal.js`). Gửi cả folder source cho đồng nghiệp = gửi luôn bản cá nhân.
 
 ### 25.1 Ticket report
 

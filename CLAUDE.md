@@ -38,6 +38,7 @@ Tool web 1 trang giúp support viết ticket (Title + Nội dung để copy) và
   - Dùng `<script src="...">` thường. **Không** dùng ES module (`type="module"`, `import`/`export`): trình duyệt chặn trên `file://`.
   - **Không** `fetch()`/XHR file trong folder. Cấu hình viết thành file `.js`. (Ngoại lệ: `phone-inbox` gọi `http://127.0.0.1` tới phone-upload; `telegram-bot` gọi `https://api.telegram.org` để gửi Chuyển case, xem docs/SECURITY.md §6. Không thêm host khác.)
   - Mọi đường dẫn là **tương đối** (`src/...`, không có `/` đầu, không có `C:\`).
+- **Tính năng chỉ bản cá nhân** (REQUIREMENTS §25): file riêng → đặt `<script>` / `<link>` trong khối `<!-- personal -->` … `<!-- /personal -->` của `index.html`; vài dòng trong file dùng chung → bọc `// personal:start` … `// personal:end`. `build_release.py` cắt cả 2 khỏi bản team và dừng nếu còn sót tên trong `TEAM_FORBIDDEN`.
 - Thêm file `.js` mới → thêm `<script>` vào `index.html` đúng vị trí theo layer (xem bên dưới). Quên dòng này thì file không chạy. File config / domain / application mới → thêm cả vào `tests/index.html`.
 
 ## Kiến trúc (Clean Architecture)
