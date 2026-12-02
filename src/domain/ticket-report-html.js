@@ -15,7 +15,7 @@ h1{margin:0 0 16px}.cards{display:flex;gap:12px;flex-wrap:wrap}.card{flex:1;min-
 .card b{display:block;font-size:24px}.card span{color:#5b6573}.bar{height:12px;background:#e8ebf0;border-radius:6px;margin:16px 0;overflow:hidden}
 .bar i{display:block;height:100%;background:#7c5cff}.days{display:flex;align-items:flex-end;gap:3px;height:140px;margin:8px 0 4px;border-bottom:1px solid #d9dee5}
 .days div{flex:1;background:#b9a6ff;border-radius:3px 3px 0 0;min-height:1px}.labels{display:flex;gap:3px;font-size:11px;color:#5b6573}.labels span{flex:1;text-align:center}
-table{width:100%;border-collapse:collapse;margin-top:16px}td,th{padding:6px 8px;border-bottom:1px solid #e8ebf0;text-align:left}td a{overflow-wrap:anywhere}`;
+table{width:100%;border-collapse:collapse;margin-top:16px}td,th{padding:6px 8px;border-bottom:1px solid #e8ebf0;text-align:left}td a{overflow-wrap:anywhere}.note{color:#5b6573;white-space:pre-wrap;margin-top:2px}`;
 
   function dailyPoints(data, daysInMonth) {
     const days = Array(daysInMonth).fill(0);
@@ -33,7 +33,7 @@ table{width:100%;border-collapse:collapse;margin-top:16px}td,th{padding:6px 8px;
   function entryRow(entry, index) {
     const at = new Date(entry.at);
     const when = `${pad(at.getDate())}/${pad(at.getMonth() + 1)} ${pad(at.getHours())}:${pad(at.getMinutes())}`;
-    return `<tr><td>${index + 1}</td><td>${when}</td><td>${linkCell(entry.link)}</td><td>${formatPoints(entry.point)}</td></tr>`;
+    return `<tr><td>${index + 1}</td><td>${when}</td><td>${linkCell(entry.link)}${entry.note ? `<div class="note">${escapeHtml(entry.note)}</div>` : ''}</td><td>${formatPoints(entry.point)}</td></tr>`;
   }
 
   /**
@@ -56,7 +56,7 @@ table{width:100%;border-collapse:collapse;margin-top:16px}td,th{padding:6px 8px;
 <div class="days">${days.map((value, day) => `<div style="height:${value / maxDay * 100}%" title="Ngày ${day + 1}: ${formatPoints(value)} point"></div>`).join('')}</div>
 <div class="labels">${days.map((_, day) => `<span>${day + 1}</span>`).join('')}</div>
 <h2>Ticket</h2>
-<table><thead><tr><th>#</th><th>Ngày giờ</th><th>Link</th><th>Point</th></tr></thead><tbody>${entries.map(entryRow).join('')}</tbody></table>
+<table><thead><tr><th>#</th><th>Ngày giờ</th><th>Link / Note</th><th>Point</th></tr></thead><tbody>${entries.map(entryRow).join('')}</tbody></table>
 </body></html>`;
     return { fileName: `ticket-report-${month}.html`, html };
   }

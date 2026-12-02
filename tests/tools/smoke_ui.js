@@ -759,6 +759,7 @@
       const rowsBefore = $$('#reportList .report-row').length;
       const copiesBefore = copiedTexts.length;
       type($('#reportLink'), 'https://smoke/ticket/' + Date.now());
+      $('#reportNote').value = 'smoke note';
       const reportDownloads = [];
       const realAnchorClick = HTMLAnchorElement.prototype.click;
       HTMLAnchorElement.prototype.click = function () { reportDownloads.push(this.download); };   // không tải thật (headless treo)
@@ -766,8 +767,8 @@
       await until(() => $$('#reportList .report-row').length === rowsBefore + 1, 3000);
       HTMLAnchorElement.prototype.click = realAnchorClick;
       check('Report: ticket đầu tiên trong ngày tự tải file ticket-report-YYYY-MM-DD.json', reportDownloads.length === 1 && /^ticket-report-\d{4}-\d{2}-\d{2}\.json$/.test(reportDownloads[0]), reportDownloads);
-      check('Report: Alt+2 lưu với point thứ 2, xóa ô link, không chạy Copy nội dung (Alt+2 của trang)',
-        $$('#reportList .report-row').length === rowsBefore + 1 && $('#reportLink').value === '' && copiedTexts.length === copiesBefore &&
+      check('Report: Alt+2 lưu với point thứ 2 kèm note, xóa ô link + note, không chạy Copy nội dung (Alt+2 của trang)',
+        $$('#reportList .report-row').length === rowsBefore + 1 && $('#reportLink').value === '' && $('#reportNote').value === '' && $('#reportList .report-note').textContent === 'smoke note' && copiedTexts.length === copiesBefore &&
         $('#reportList .report-row b').textContent === '1', [$$('#reportList .report-row').length, rowsBefore, copiedTexts.length - copiesBefore]);
       $('#reportTarget').value = '250';
       $('#reportTarget').dispatchEvent(new Event('change'));
@@ -776,6 +777,11 @@
       await until(() => $('#reportKpi').textContent.startsWith('KPI 12 point / ngày'), 3000);
       check('Report: Target 250 + Số ngày làm 22 => KPI 12 point / ngày (làm tròn lên), còn thiếu', $('#reportKpi').textContent.startsWith('KPI 12 point / ngày') &&
         $('#reportKpi').textContent.includes('còn thiếu'), $('#reportKpi').textContent);
+      const backupClicks = [];
+      HTMLAnchorElement.prototype.click = function () { backupClicks.push(this.download); };
+      $('#reportBackup').click();
+      HTMLAnchorElement.prototype.click = realAnchorClick;
+      check('Report: Sao lưu ngay tải 1 file ticket-report-YYYY-MM-DD.json', backupClicks.length === 1 && /^ticket-report-\d{4}-\d{2}-\d{2}\.json$/.test(backupClicks[0]), backupClicks);
       const packer = TW.infra.textPacker.createTextPacker();
       const packed = await packer.pack('{"link":"https://t/1 ✓"}');
       check('Report: nén gzip thật (CompressionStream) giải nén lại đúng', !!packed && await packer.unpack(packed) === '{"link":"https://t/1 ✓"}', packed);

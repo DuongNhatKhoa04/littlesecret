@@ -139,4 +139,27 @@
     assertEqual([done.missing, done.needPerDay, done.daysLeft], [0, 0, 0]);
     assertEqual(R.setPlan(R.sanitizeReport(null), { month: '2026-12', workingDays: 21.7 }).months['2026-12'], { target: 0, workingDays: 21, entries: [], exported: false });
   });
+
+  test('report note: tùy chọn, lưu cùng dòng (trim, tối đa 3000 ký tự); trống thì không có trường note; vào file HTML đã escape', () => {
+    const result = setup(null);
+    result.service.add({ link: 'a', point: 1, note: '  Overtake $42\n- check bank  ' });
+    result.service.add({ link: 'b', point: 1, note: '   ' });
+    result.service.add({ link: 'c', point: 1 });
+    const entries = saved(result).months['2026-12'].entries;
+    assertEqual([entries[0].note, 'note' in entries[1], 'note' in entries[2]], ['Overtake $42\n- check bank', false, false]);
+    assertEqual(R.sanitizeReport({ months: { '2026-12': { entries: [{ link: 'x', point: 1, at: 1, note: 'n'.repeat(4000) }] } } }).months['2026-12'].entries[0].note.length, 3000);
+    const { html } = buildReportHtml({ month: '2026-12', data: { target: 0, workingDays: 0, entries: [{ link: 'x', point: 1, at: 1, note: '<b>lỗi</b>' }] } });
+    assert(html.includes('<div class="note">&lt;b&gt;lỗi&lt;/b&gt;</div>'), 'note phải escape');
+  });
+
+  test('report: Sao lưu ngay tải file đủ mọi ticket tới giờ, mỗi lần bấm 1 file; không đổi lịch tự tải ticket đầu ngày', () => {
+    const result = setup(null);
+    ['a', 'b', 'c'].forEach(link => result.service.add({ link, point: 1 }));
+    result.service.backupNow();
+    const file = JSON.parse(result.downloads[1].text);
+    assertEqual([result.downloads.length, result.downloads[1].fileName, file.report.months['2026-12'].entries.length], [2, 'ticket-report-2026-12-15.json', 3]);
+    result.setNow(new Date(2026, 11, 16, 8));
+    result.service.add({ link: 'd', point: 1 });
+    assertEqual(result.downloads.map(item => item.fileName).slice(2), ['ticket-report-2026-12-16.json']);
+  });
 })(window.TW);

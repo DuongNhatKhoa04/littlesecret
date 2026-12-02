@@ -128,6 +128,7 @@
   </div>
   <div class="report-body">
     <input class="text" id="reportLink" type="text" placeholder="Dán link ticket rồi chọn point (Alt+1, Alt+2…)" autocomplete="off" spellcheck="false" aria-label="Link ticket">
+    <textarea class="text" id="reportNote" rows="2" placeholder="Note (tùy chọn): ghi chú cách xử lý… Alt+1, Alt+2… vẫn lưu được khi đang gõ ở đây" aria-label="Note"></textarea>
     <div class="seg" id="reportPoints" role="group" aria-label="Point (bấm là lưu)"></div>
     <div class="report-stats">
       <label>Target tháng <input class="text" id="reportTarget" type="number" min="0" step="0.5"></label>
@@ -141,6 +142,7 @@
   <div class="dfoot">
     <span class="status" id="reportStatus" role="status"> </span>
     <span class="spacer"></span>
+    <button type="button" class="ghost" id="reportBackup" title="Tải file ticket-report-YYYY-MM-DD.json có đủ mọi ticket tới giờ (nên bấm cuối ca)">Sao lưu ngay</button>
     <button type="button" class="ghost" id="reportImportBtn" title="Mất dữ liệu (xóa dữ liệu trình duyệt, đổi máy): chọn file ticket-report-YYYY-MM-DD.json mới nhất trong Downloads. Gộp vào, không xóa gì">Nhập file report</button>
     <input type="file" id="reportImport" accept=".json,application/json" hidden>
     <button type="button" class="copy" id="reportHtml" title="Tải report tháng đang xem thành 1 file HTML (hết tháng app tự tải 1 lần)">Tải report HTML</button>

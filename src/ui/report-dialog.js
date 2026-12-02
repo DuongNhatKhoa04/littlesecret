@@ -20,6 +20,7 @@
   function createReportDialog({ reportService, points, openKey }) {
     const dialog = $('#reportDlg');
     const link = $('#reportLink');
+    const note = $('#reportNote');
     const monthSelect = $('#reportMonth');
     const target = $('#reportTarget');
     const workingDays = $('#reportDays');
@@ -30,11 +31,12 @@
     })));
 
     function save(point, allowDuplicate = false) {
-      const result = reportService.add({ link: link.value, point, allowDuplicate });
+      const result = reportService.add({ link: link.value, point, note: note.value, allowDuplicate });
       if (result === 'duplicate') { if (confirm(MESSAGES.duplicate(link.value.trim()))) save(point, true); return; }
       if (result === 'empty') { alert(MESSAGES.empty); link.focus(); return; }
       if (result === 'unsaved') alert(MESSAGES.unsaved);
       link.value = '';
+      note.value = '';
       link.focus();
       flash($('#reportStatus'), `Đã ghi ${formatPoints(point)} point ✓`);
       shownMonth = reportService.current();
@@ -46,7 +48,10 @@
       const row = el('div', 'report-row');
       const anchor = el('a', '', entry.link);
       if (isSafeLink(entry.link)) Object.assign(anchor, { href: entry.link, target: '_blank', rel: 'noopener noreferrer' });
-      row.append(el('span', 'status', `${pad(at.getDate())}/${pad(at.getMonth() + 1)} ${pad(at.getHours())}:${pad(at.getMinutes())}`), anchor, el('b', '', formatPoints(entry.point)));
+      const text = el('div', 'report-text');
+      text.append(anchor);
+      if (entry.note) text.append(el('div', 'report-note', entry.note));
+      row.append(el('span', 'status', `${pad(at.getDate())}/${pad(at.getMonth() + 1)} ${pad(at.getHours())}:${pad(at.getMinutes())}`), text, el('b', '', formatPoints(entry.point)));
       if (editable) row.append(button('del', '×', { title: 'Xóa dòng này', onClick: () => { if (confirm(`Xóa ${entry.link}?`)) { reportService.remove(month, entry.at); render(); } } }));
       return row;
     }
@@ -112,6 +117,7 @@
     });
     $('#reportBtn').addEventListener('click', open);
     $('#reportClose').addEventListener('click', () => dialog.close());
+    $('#reportBackup').addEventListener('click', () => { reportService.backupNow(); flash($('#reportBackup'), 'Đã tải ✓'); });
     const picker = $('#reportImport');
     $('#reportImportBtn').addEventListener('click', () => picker.click());
     picker.addEventListener('change', async () => {

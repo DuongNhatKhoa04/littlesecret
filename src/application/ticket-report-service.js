@@ -79,6 +79,8 @@
     return {
       current,
       importFile,
+      /** Nút Sao lưu ngay (vd cuối ca): tải file JSON đủ mọi ticket tới giờ. Không đổi lịch tự tải ticket đầu ngày. */
+      backupNow: downloadBackup,
       months: () => R.listMonths(report, current()),
       readMonth,
       isArchived: (month) => month in report.archived,
@@ -87,12 +89,12 @@
        * Lưu được thì xong ticket đầu tiên trong ngày tự tải file sao lưu.
        * @returns {'saved'|'unsaved'|'empty'|'duplicate'}   unsaved = không lưu được xuống máy, đã tải file sao lưu thay
        */
-      add({ link, point, allowDuplicate = false }) {
+      add({ link, point, note = '', allowDuplicate = false }) {
         if (!link.trim()) return 'empty';
         const month = current();
         if (!allowDuplicate && R.hasLink(report.months[month] || R.emptyMonth(), link)) return 'duplicate';
         // Không lưu được xuống máy: tải file ngay, đóng trang là mất
-        if (!commit(R.addEntry(report, { month, link, point, at: now().getTime() }))) { downloadBackup(); return 'unsaved'; }
+        if (!commit(R.addEntry(report, { month, link, point, note, at: now().getTime() }))) { downloadBackup(); return 'unsaved'; }
         backupDaily();
         return 'saved';
       },
