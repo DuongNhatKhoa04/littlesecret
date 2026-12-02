@@ -800,6 +800,10 @@
       await until(() => $('#reportKpi').textContent.startsWith('KPI 12 point / ngày'), 3000);
       check('Report: Target 250 + Số ngày làm 22 => KPI 12 point / ngày (làm tròn lên), còn thiếu', $('#reportKpi').textContent.startsWith('KPI 12 point / ngày') &&
         $('#reportKpi').textContent.includes('còn thiếu'), $('#reportKpi').textContent);
+      // Profile mới: chỉ có 1 ticket (1 point) ghi hôm nay => mục tiêu ngày = 250 / 22 làm tròn lên = 12
+      check('Report: dòng Hôm nay = ticket / point hôm nay so với mục tiêu ngày + thanh tiến độ riêng',
+        !$('#reportToday').hidden && /^Hôm nay \d{2}\/\d{2}: 1 ticket · 1 \/ 12 point \(8%\) · còn 11 point$/.test($('#reportToday').textContent) &&
+        $('#reportTodayProgress').value === 8, [$('#reportToday').textContent, $('#reportTodayProgress').value]);
       const backupClicks = [];
       HTMLAnchorElement.prototype.click = function () { backupClicks.push(this.download); };
       $('#reportBackup').click();

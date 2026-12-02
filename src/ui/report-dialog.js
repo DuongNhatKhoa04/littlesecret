@@ -3,7 +3,7 @@
   'use strict';
 
   const { $, el, button, flash } = TW.ui.dom;
-  const { summarizeMonth } = TW.domain.ticketReport;
+  const { summarizeMonth, summarizeDay } = TW.domain.ticketReport;
   const { formatPoints, isSafeLink } = TW.domain.ticketReportHtml;
 
   const pad = (value) => String(value).padStart(2, '0');
@@ -88,6 +88,25 @@
         (daysLeft ? ` · còn ${daysLeft} ngày → cần ${needPerDay} point / ngày` : ' · hết ngày làm theo số đã nhập');
     }
 
+    /** Dòng Hôm nay: chỉ khi đang xem tháng hiện tại; mục tiêu ngày cần target + số ngày làm. */
+    function renderToday(data, visible) {
+      const line = $('#reportToday');
+      const bar = $('#reportTodayProgress');
+      line.hidden = bar.hidden = !visible;
+      if (!visible) return;
+      const now = new Date();
+      const day = summarizeDay(data, now);
+      const head = `Hôm nay ${pad(now.getDate())}/${pad(now.getMonth() + 1)}: ${day.count} ticket · `;
+      if (!day.goal) {
+        line.textContent = head + `${formatPoints(day.points)} point (nhập Target tháng + Số ngày làm để có mục tiêu ngày)`;
+      } else {
+        line.textContent = head + `${formatPoints(day.points)} / ${day.goal} point (${day.percent}%) · ` +
+          (day.missing ? `còn ${formatPoints(day.missing)} point` : 'đạt mục tiêu ngày ✓');
+      }
+      line.classList.toggle('done', !!day.goal && !day.missing);
+      bar.value = Math.min(100, day.percent);
+    }
+
     async function render() {
       monthSelect.replaceChildren(...reportService.months().map(month => {
         const option = el('option', '', month + (reportService.isArchived(month) ? ' (đã nén)' : ''));
@@ -109,6 +128,7 @@
       $('#reportSummary').textContent = `${count} ticket · ${formatPoints(total)} point` + (goal ? ` · ${percent}% target` : '');
       $('#reportKpi').textContent = kpiText(summary);
       $('#reportProgress').value = Math.min(100, percent);
+      renderToday(result.data, month === reportService.current() && !result.archived);
       const editable = !result.archived;
       const rows = [...result.data.entries].sort((a, b) => b.at - a.at).map(entry => entryRow(month, entry, editable));
       list.replaceChildren(...(rows.length ? rows : [el('p', 'empty', 'Chưa có ticket nào trong tháng này.')]));

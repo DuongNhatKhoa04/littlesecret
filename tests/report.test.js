@@ -140,6 +140,21 @@
     assertEqual(R.setPlan(R.sanitizeReport(null), { month: '2026-12', workingDays: 21.7 }).months['2026-12'], { target: 0, workingDays: 21, entries: [], exported: false });
   });
 
+  test('report hôm nay: point trong ngày; mục tiêu ngày = còn thiếu tới hết hôm trước / ngày làm còn lại kể cả hôm nay, không nhảy khi ghi thêm', () => {
+    const at = (day, hour = 9) => new Date(2026, 11, day, hour).getTime();
+    const before = [{ link: 'a', point: 10, at: at(1) }, { link: 'b', point: 8, at: at(2) }];   // 2 ngày đã làm, 18 point
+    const plan = { target: 190, workingDays: 25, exported: false };
+    const today = new Date(2026, 11, 3, 14);
+    const empty = R.summarizeDay({ ...plan, entries: before }, today);
+    // (190 - 18) / (25 - 2) = 7.48 → 8
+    assertEqual(empty, { count: 0, points: 0, goal: 8, missing: 8, percent: 0 });
+    const some = R.summarizeDay({ ...plan, entries: [...before, { link: 'c', point: 0.5, at: at(3, 8) }, { link: 'd', point: 1.5, at: at(3, 13) }] }, today);
+    assertEqual(some, { count: 2, points: 2, goal: 8, missing: 6, percent: 25 });
+    const done = R.summarizeDay({ ...plan, entries: [...before, { link: 'e', point: 9, at: at(3) }, { link: 'f', point: 1, at: at(4) }] }, today);
+    assertEqual([done.points, done.missing, done.percent], [9, 0, 113]);   // ticket ngày mai không tính vào hôm nay
+    assertEqual(R.summarizeDay({ target: 0, workingDays: 0, entries: before, exported: false }, new Date(2026, 11, 2, 23)), { count: 1, points: 8, goal: 0, missing: 0, percent: 0 });
+  });
+
   test('report note: tùy chọn, lưu cùng dòng (trim, tối đa 3000 ký tự); trống thì không có trường note; vào file HTML đã escape', () => {
     const result = setup(null);
     result.service.add({ link: 'a', point: 1, note: '  Overtake $42\n- check bank  ' });

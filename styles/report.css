@@ -12,3 +12,5 @@
 .report-text { flex: 1; min-width: 0; overflow-wrap: anywhere; }
 .report-note { color: var(--muted); font-size: 13px; white-space: pre-wrap; }
 .report-row .del { height: 28px; }
+.report-today { margin: 6px 0 0; font-weight: 600; }   /* tiến độ hôm nay: point / mục tiêu ngày */
+.report-today.done { color: var(--ok); }

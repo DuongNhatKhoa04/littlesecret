@@ -94,6 +94,27 @@
     };
   }
 
+  const roundPoints = (value) => Math.round(value * 100) / 100;
+
+  /**
+   * Tiến độ 1 ngày (thường là hôm nay). goal = point còn thiếu TÍNH ĐẾN HẾT HÔM TRƯỚC chia đều số ngày làm còn lại KỂ CẢ ngày này
+   * (làm tròn lên): ghi ticket trong ngày không làm mục tiêu nhảy (khác needPerDay của tháng). Chưa có target / số ngày làm => goal 0.
+   * @param {ReportMonth} data
+   * @param {Date} day   ngày cần xem (bên gọi truyền vào: domain không tự lấy giờ)
+   * @returns {{ count: number, points: number, goal: number, missing: number, percent: number }}
+   */
+  function summarizeDay(data, day) {
+    const start = new Date(day.getFullYear(), day.getMonth(), day.getDate()).getTime();
+    const end = new Date(day.getFullYear(), day.getMonth(), day.getDate() + 1).getTime();
+    const today = data.entries.filter(entry => entry.at >= start && entry.at < end);
+    const before = data.entries.filter(entry => entry.at < start);
+    const points = roundPoints(today.reduce((sum, entry) => sum + entry.point, 0));
+    const pointsBefore = before.reduce((sum, entry) => sum + entry.point, 0);
+    const daysLeft = Math.max(1, data.workingDays - new Set(before.map(entry => new Date(entry.at).getDate())).size);
+    const goal = data.target && data.workingDays ? Math.ceil(Math.max(0, data.target - pointsBefore) / daysLeft) : 0;
+    return { count: today.length, points, goal, missing: roundPoints(Math.max(0, goal - points)), percent: goal ? Math.round(points / goal * 100) : 0 };
+  }
+
   /** Tháng (chưa nén) nằm ngoài keepMonths tháng gần nhất tính từ current. */
   function monthsToArchive(report, { current, keepMonths }) {
     const oldestKept = shiftMonth(current, 1 - keepMonths);
@@ -116,6 +137,6 @@
 
   TW.domain.ticketReport = {
     monthKey, shiftMonth, sanitizeReport, sanitizeMonth, emptyMonth, addEntry, removeEntry, setPlan, markExported, hasLink,
-    summarizeMonth, monthsToArchive, unexportedPastMonths, archiveMonth, listMonths
+    summarizeMonth, summarizeDay, monthsToArchive, unexportedPastMonths, archiveMonth, listMonths
   };
 })(window.TW);
