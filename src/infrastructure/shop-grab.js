@@ -7,7 +7,7 @@
 
   // Chạy trên trang portal, không phải Ticket Writer: phải tự đủ, chỉ dùng tham số (được chuyển thành chữ trong link bookmark).
   // Thứ tự nhận trang: ticket (dòng `Ticket #… for <Tên tiệm> / <MID>`) → My Merchant (dòng `<Tên tiệm> / <MID>` có link .mid-link) → Lead.
-  // Không lấy Business ZIP: FRT tự hỏi merchant.
+  // Bản team không lấy Business ZIP (FRT tự hỏi merchant); bản cá nhân có config.zip thì lấy ở trang Lead.
   async function grabShopPage(config, mark) {
     const headerMatch = (node, pattern) => node && node.textContent.replace(/\s+/g, ' ').trim().match(new RegExp(pattern));
     function fromTicket() {
@@ -24,9 +24,19 @@
       if (!match) return null;
       return { data: { lead: location.href, shop: match[1].trim(), mid: midLink.textContent.trim() }, labels: { shop: 'Tên tiệm', mid: 'MID' }, link: 'link merchant' };
     }
+    // Bản cá nhân (config.zip): lấy thêm Business ZIP. Nhiều ô chọn cùng dạng ZIP => không biết ô nào: bỏ trống còn hơn lấy nhầm.
+    function leadZip() {
+      const zipShape = new RegExp(config.zipPattern);
+      const zips = [...new Set([...document.querySelectorAll(config.zip)]
+        .map(node => (node.dataset.value || (node.querySelector('input') || {}).value || '').trim())
+        .filter(value => zipShape.test(value)))];
+      return zips.length === 1 ? zips[0] : '';
+    }
     function fromLead() {
       const valueOf = (selector) => { const node = document.querySelector(selector); return node ? node.value.trim() : ''; };
-      return { data: { lead: location.href, shop: valueOf(config.shop), mid: valueOf(config.mid) }, labels: { shop: 'DBA', mid: 'MID' }, link: 'link lead' };
+      const result = { data: { lead: location.href, shop: valueOf(config.shop), mid: valueOf(config.mid) }, labels: { shop: 'DBA', mid: 'MID' }, link: 'link lead' };
+      if (config.zip) { result.data.zip = leadZip(); result.labels.zip = 'Business ZIP'; }
+      return result;
     }
     async function copy(text) {
       try { await navigator.clipboard.writeText(text); return true; } catch (error) {
@@ -45,7 +55,7 @@
     if (missing.length === Object.keys(labels).length) { alert('Ticket Writer: không thấy Tên tiệm, MID. Mở đúng trang ticket / My Merchant / Lead rồi bấm lại.'); return; }
     const text = JSON.stringify({ app: mark, ...data });
     if (!await copy(text)) { prompt('Ticket Writer: không copy được. Bấm Ctrl+C rồi OK:', text); return; }
-    const found = [data.shop, data.mid && 'MID ' + data.mid].filter(Boolean).join(' · ');
+    const found = [data.shop, data.mid && 'MID ' + data.mid, data.zip && 'ZIP ' + data.zip].filter(Boolean).join(' · ');
     alert('Ticket Writer: đã copy ' + found + ' + ' + link + (data.issue ? ' + nội dung' : '') + (missing.length ? '\nKhông thấy: ' + missing.join(', ') : '') +
       '\nVề Ticket Writer → Chuyển case → bấm Ctrl+V.');
   }
@@ -57,7 +67,7 @@
     return data && data.app === MARK ? data : null;
   }
 
-  /** @param {{ ticketHeader: string, ticketPattern: string, description: string, merchantMid: string, merchantHeader: string, merchantPattern: string, shop: string, mid: string }} config  @returns {ShopGrab} */
+  /** @param {{ ticketHeader: string, ticketPattern: string, description: string, merchantMid: string, merchantHeader: string, merchantPattern: string, shop: string, mid: string, zip?: string, zipPattern?: string }} config  @returns {ShopGrab} */
   function createShopGrab(config) {
     const code = `void (${grabShopPage})(${JSON.stringify(config)}, ${JSON.stringify(MARK)})`;
     return {

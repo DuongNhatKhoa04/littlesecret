@@ -2,6 +2,10 @@
 
 Mỗi lần tăng `version` trong `config/app.js` thì thêm 1 dòng ở đầu ngày tương ứng: version · đổi gì (người dùng thấy gì) · mục REQUIREMENTS liên quan. Bản cũ hơn 2026-11-12 chưa ghi version, tóm tắt theo commit.
 
+## 2026-12-02
+
+- `v2026-12-02.1` · **Bản cá nhân** (`release/ticket-writer-personal.html`, `config/personal.js`): nút **Report** / `Alt+R` ghi ticket đã làm (dán link → bấm point hoặc `Alt+1…9` là lưu), target từng tháng, hết tháng tự tải 1 file HTML report, tháng cũ hơn 3 tháng nén gzip (giữ mãi); bookmark Lấy thông tin tiệm lấy lại Business ZIP ở trang Lead (phải kéo lại bookmark từ bản cá nhân). `build_release.py` ra 2 file; bản team không đổi gì. §25
+
 ## 2026-12-01
 
 - `v2026-12-01.3` · SMS Promotion: tin gửi tiệm cách 1 dòng trống giữa khối Nhóm khách, Nội dung tin nhắn và Giá / Tổng chi phí (cả 2 ngôn ngữ). Ticket không đổi. §16.2

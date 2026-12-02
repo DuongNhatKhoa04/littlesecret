@@ -17,7 +17,7 @@ Chạy hoàn toàn trên máy: không server, không Internet, không cài gì. 
 
 ## Gửi cho đồng nghiệp
 
-**Không gửi source (khuyên dùng)**: chạy `python tests/tools/build_release.py` → gửi **1 file** `release/ticket-writer.html` (gộp toàn bộ CSS + JS, bỏ comment; không có docs, tests, cấu trúc thư mục). Bên kia double-click file đó là chạy. Kiểm tra bản gộp: `python tests/tools/smoke_ui.py release/ticket-writer.html`.
+**Không gửi source (khuyên dùng)**: chạy `python tests/tools/build_release.py` → gửi **1 file** `release/ticket-writer.html` (gộp toàn bộ CSS + JS, bỏ comment; không có docs, tests, cấu trúc thư mục). Bên kia double-click file đó là chạy. Kiểm tra bản gộp: `python tests/tools/smoke_ui.py release/ticket-writer.html`. Lệnh này cũng tạo `release/ticket-writer-personal.html` = bản cá nhân (có Ticket report, bookmark lấy cả ZIP; REQUIREMENTS §25): **không gửi file này** cho team.
 
 Gửi cả source: nén **cả folder** (giữ nguyên cấu trúc) → bên kia giải nén → double-click `index.html`.
 

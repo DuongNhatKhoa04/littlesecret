@@ -14,6 +14,7 @@
   let reviewConfig = null;
   let passCaseConfig = null;
   let notificationConfig = null;
+  let personalConfig = null;   // null = bản team (không có config/personal.js)
 
   function claimItemIds(key, checklist) {
     checklist.groups.forEach(group => group.items.forEach(item => {
@@ -40,6 +41,7 @@
     setReview(config) { reviewConfig = config; },
     setPassCase(config) { passCaseConfig = config; },
     setNotifications(config) { notificationConfig = config; },
+    setPersonal(config) { personalConfig = config; },
     addTicket(key, definition) { addType('ticket', key, definition); },
     addSetup(key, definition) { addType('setup', key, definition); },
     app: () => appConfig,
@@ -49,6 +51,7 @@
     review: () => reviewConfig,
     passCase: () => passCaseConfig,
     notifications: () => notificationConfig,
+    personal: () => personalConfig,
     type: (key) => types.get(key) || types.get(formerKeys.get(key)) || null,
     types: (group) => [...types.values()].filter(type => !group || type.group === group)
   };

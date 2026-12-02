@@ -61,8 +61,9 @@ def run_page(page):
 def main():
     # Tham số (tùy chọn): trang khác index.html, vd bản gộp release/ticket-writer.html của build_release.py
     source = pathlib.Path(sys.argv[1] if len(sys.argv) > 1 else ROOT / "index.html").read_text(encoding="utf-8")
-    page = source.replace("<body>", "<body>\n" + CATCH, 1).replace(
-        "</body>", '<script src="tests/tools/smoke_ui.js"></script>\n</body>')
+    # Chỉ đụng </body> cuối cùng: bản gộp có chuỗi "</body>" trong JS (file HTML Ticket report)
+    head, _, tail = source.replace("<body>", "<body>\n" + CATCH, 1).rpartition("</body>")
+    page = head + '<script src="tests/tools/smoke_ui.js"></script>\n</body>' + tail
     temp = ROOT / "_smoke.html"
     temp.write_text(page, encoding="utf-8")
     try:

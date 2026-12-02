@@ -40,8 +40,8 @@
       async readJson(file) {
         try { return JSON.parse(await jsonText(file)); } catch (error) { return undefined; }
       },
-      download(fileName, text) {
-        saveBlob(fileName, new Blob([text], { type: 'application/json' }));
+      download(fileName, text, type = 'application/json') {
+        saveBlob(fileName, new Blob([text], { type }));
       },
       /** false = không tạo được file ZIP */
       async downloadZip(fileName, entries) {

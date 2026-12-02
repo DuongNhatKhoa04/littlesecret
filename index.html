@@ -25,6 +25,9 @@
         <button type="button" data-mode="input" title="Chỉ Nhập"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 9h10M7 13h6"/></svg><span class="sr">Nhập</span></button>
         <button type="button" data-mode="output" title="Chỉ Kết quả"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2" class="fill"/></svg><span class="sr">Kết quả</span></button>
       </div>
+      <!-- personal -->
+      <button type="button" class="ghost" id="reportBtn" title="Ghi ticket đã làm: dán link, chọn point (Alt+R)" aria-keyshortcuts="Alt+R">Report</button>
+      <!-- /personal -->
       <button type="button" class="ghost" id="tplOpen" title="Tìm và dùng template (Alt+T)">Template</button>
       <button type="button" class="ghost more-btn" id="moreBtn" popovertarget="moreMenu" aria-haspopup="menu">Khác <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>
       <div class="menu" id="moreMenu" popover>
@@ -115,6 +118,31 @@
     <span class="spacer"></span><span class="status">← → chuyển ảnh · Esc đóng</span>
   </div>
 </dialog>
+
+<!-- personal -->
+<dialog id="reportDlg" aria-label="Ticket report">
+  <div class="dhead">
+    <b>Ticket report</b><select class="text" id="reportMonth" aria-label="Tháng"></select>
+    <span class="spacer"></span>
+    <button type="button" class="ghost" id="reportClose">Đóng</button>
+  </div>
+  <div class="report-body">
+    <input class="text" id="reportLink" type="text" placeholder="Dán link ticket rồi chọn point (Alt+1, Alt+2…)" autocomplete="off" spellcheck="false" aria-label="Link ticket">
+    <div class="seg" id="reportPoints" role="group" aria-label="Point (bấm là lưu)"></div>
+    <div class="report-stats">
+      <label>Target tháng <input class="text" id="reportTarget" type="number" min="0" step="0.5"></label>
+      <span id="reportSummary"></span>
+    </div>
+    <progress id="reportProgress" max="100" value="0"></progress>
+    <div class="report-list" id="reportList"></div>
+  </div>
+  <div class="dfoot">
+    <span class="status" id="reportStatus" role="status"> </span>
+    <span class="spacer"></span>
+    <button type="button" class="copy" id="reportHtml" title="Tải report tháng đang xem thành 1 file HTML (hết tháng app tự tải 1 lần)">Tải report HTML</button>
+  </div>
+</dialog>
+<!-- /personal -->
 
 <dialog id="tplDlg" aria-label="Template">
   <div class="dhead">
@@ -226,6 +254,7 @@
   </div>
 </dialog>
 
+<!-- Dòng nằm giữa 2 comment personal và /personal: chỉ có ở bản cá nhân; build_release.py bỏ đi khi đóng gói bản team. -->
 <!-- Thứ tự = thứ tự chạy: core → config → domain → application → infrastructure → ui → main. Thêm file mới thì thêm dòng ở đúng nhóm. -->
 
 <!-- core -->
@@ -250,6 +279,9 @@
 <script src="config/sms/promotion.js"></script>
 <script src="config/sms/shipping.js"></script>
 <script src="config/sms/review.js"></script>
+<!-- personal -->
+<script src="config/personal.js"></script>
+<!-- /personal -->
 
 <!-- domain -->
 <script src="src/domain/text.js"></script>
@@ -277,6 +309,10 @@
 <script src="src/domain/review-message.js"></script>
 <script src="src/domain/phone-link.js"></script>
 <script src="src/domain/qr-code.js"></script>
+<!-- personal -->
+<script src="src/domain/ticket-report.js"></script>
+<script src="src/domain/ticket-report-html.js"></script>
+<!-- /personal -->
 
 <!-- application -->
 <script src="src/application/context.js"></script>
@@ -304,6 +340,9 @@
 <script src="src/application/phone-service.js"></script>
 <script src="src/application/summary-history-service.js"></script>
 <script src="src/application/tag-history-service.js"></script>
+<!-- personal -->
+<script src="src/application/ticket-report-service.js"></script>
+<!-- /personal -->
 
 <!-- infrastructure -->
 <script src="src/infrastructure/storage.js"></script>
@@ -319,6 +358,9 @@
 <script src="src/infrastructure/pdf.js"></script>
 <script src="src/infrastructure/files.js"></script>
 <script src="src/infrastructure/phone-inbox.js"></script>
+<!-- personal -->
+<script src="src/infrastructure/text-packer.js"></script>
+<!-- /personal -->
 
 <!-- ui -->
 <script src="src/ui/dom.js"></script>
@@ -351,6 +393,9 @@
 <script src="src/ui/paste-handler.js"></script>
 <script src="src/ui/phone-dialog.js"></script>
 <script src="src/ui/phone-button.js"></script>
+<!-- personal -->
+<script src="src/ui/report-dialog.js"></script>
+<!-- /personal -->
 
 <!-- composition root: luôn cuối cùng -->
 <script src="src/main.js"></script>

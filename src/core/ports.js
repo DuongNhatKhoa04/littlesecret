@@ -52,7 +52,7 @@
  * @property {(file: File) => Promise<string | null>} readAsDataUrl   null = không đọc được
  * @property {(file: File) => Promise<any>} readJson                  undefined = không phải JSON hợp lệ; file .zip thì đọc file .json bên trong
  * @property {(report: ImageReport) => Promise<Blob | null>} createPdf   tạo PDF không tải (để gói vào ZIP); null = không tạo được
- * @property {(fileName: string, text: string) => void} download
+ * @property {(fileName: string, text: string, type?: string) => void} download   type mặc định application/json
  * @property {(fileName: string, entries: ZipEntry[]) => Promise<boolean>} downloadZip   false = không tạo được file ZIP
  * @property {(fileName: string, report: ImageReport) => Promise<boolean>} downloadPdf   false = không tạo được file PDF
  */
@@ -112,4 +112,11 @@
  * @property {string} src       data URL của file gốc
  * @property {Blob} blob
  * @property {boolean} copied   đã bấm Copy ảnh thành công
+ */
+
+/**
+ * Nén chữ để cất gọn (Ticket report: tháng cũ). null = không nén / giải nén được.
+ * @typedef {Object} TextPacker
+ * @property {(text: string) => Promise<string | null>} pack
+ * @property {(packed: string) => Promise<string | null>} unpack
  */

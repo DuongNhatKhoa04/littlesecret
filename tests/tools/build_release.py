@@ -1,8 +1,10 @@
-"""Đóng gói bản gửi đồng nghiệp: 1 file HTML gộp toàn bộ CSS + JS, bỏ comment (dev tool, không bắt buộc).
+"""Đóng gói 1 file HTML gộp toàn bộ CSS + JS, bỏ comment (dev tool, không bắt buộc). Ra 2 bản:
 
 Dùng:  python tests/tools/build_release.py
-Ra:    release/ticket-writer.html  (double-click là chạy, không cần folder src/ config/ styles/)
-Kiểm tra bản gộp:  python tests/tools/smoke_ui.py release/ticket-writer.html
+Ra:    release/ticket-writer.html           bản TEAM (gửi đồng nghiệp): bỏ mọi dòng giữa <!-- personal --> … <!-- /personal --> trong index.html
+       release/ticket-writer-personal.html  bản CÁ NHÂN: giữ cả khối đó (Ticket report, bookmark lấy cả Business ZIP)
+       Double-click là chạy, không cần folder src/ config/ styles/.
+Kiểm tra bản gộp:  python tests/tools/smoke_ui.py release/ticket-writer.html  (và release/ticket-writer-personal.html)
 
 Không có docs/, tests/, tên file, cấu trúc thư mục, comment. Code vẫn đọc được bằng DevTools (JS chạy trong trình duyệt
 thì không giấu được), chỉ khó đọc / khó sửa hơn.
@@ -14,7 +16,8 @@ import re
 import sys
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
-OUT = ROOT / "release" / "ticket-writer.html"
+OUTPUTS = {False: ROOT / "release" / "ticket-writer.html", True: ROOT / "release" / "ticket-writer-personal.html"}
+PERSONAL_BLOCK = re.compile(r"[ \t]*<!-- personal -->.*?<!-- /personal -->[ \t]*\n?", re.S)
 
 STYLE_TAG = re.compile(r'<link rel="stylesheet" href="([^"]+)">\n?')
 SCRIPT_TAG = re.compile(r'<script src="([^"]+)"></script>\n?')
@@ -126,8 +129,11 @@ def safe_inline(code):
     return code.replace("</script", "<\\/script").replace("<!--", "<\\!--")
 
 
-def build():
+def build(personal):
+    out = OUTPUTS[personal]
     html = (ROOT / "index.html").read_text(encoding="utf-8")
+    if not personal:
+        html = PERSONAL_BLOCK.sub("", html)
     styles = STYLE_TAG.findall(html)
     scripts = SCRIPT_TAG.findall(html)
     css = "".join(inline_urls(strip_css((ROOT / href).read_text(encoding="utf-8")), ROOT / href) for href in styles)
@@ -140,13 +146,14 @@ def build():
     html = SCRIPT_TAG.sub(lambda _: "<script>\n" + safe_inline(js) + "</script>\n", html)
     html = re.sub(r"\n{3,}", "\n\n", html)
 
-    OUT.parent.mkdir(exist_ok=True)
-    OUT.write_text(html, encoding="utf-8", newline="\n")
+    out.parent.mkdir(exist_ok=True)
+    out.write_text(html, encoding="utf-8", newline="\n")
     sources = sum((ROOT / path).stat().st_size for path in styles + scripts) + (ROOT / "index.html").stat().st_size
     sys.stdout.reconfigure(encoding="utf-8")
     print("Đã tạo %s: gộp %d file CSS + %d file JS, %d KB (gốc %d KB)" % (
-        OUT.relative_to(ROOT), len(styles), len(scripts), OUT.stat().st_size // 1024, sources // 1024))
+        out.relative_to(ROOT), len(styles), len(scripts), out.stat().st_size // 1024, sources // 1024))
 
 
 if __name__ == "__main__":
-    build()
+    build(personal=False)
+    build(personal=True)

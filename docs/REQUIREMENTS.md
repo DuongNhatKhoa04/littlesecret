@@ -27,6 +27,7 @@ Tài liệu này mô tả **hành vi hiện có** của tool, tới từng câu 
 | 22 | Chuyển case (pass case cho Sales / MKT / CS / Tech), lấy thông tin tiệm từ trang ticket / Lead (§22.4); Tech Assign (§22.5) đã bỏ | Hiện hành |
 | 23 | Sao lưu / khôi phục dữ liệu | Hiện hành |
 | 24 | Gửi Chuyển case qua bot Telegram | Hiện hành; bảo mật ở SECURITY.md §6 |
+| 25 | Bản cá nhân: Ticket report, bookmark lấy cả Business ZIP | Hiện hành, chỉ bản cá nhân |
 
 ---
 
@@ -270,6 +271,7 @@ Việc cần làm tiếp:
 | `ticketWriter.categories.v1` | Loại tự thêm |
 | `ticketWriter.summaries.v1` | Tóm tắt đã dùng, lưu IN HOA như title (tối đa 300, mới nhất đầu, không trùng). Lưu khi rời ô Tóm tắt; gõ ô Tóm tắt thì hiện danh sách gợi ý **bắt đầu bằng** chữ đang gõ (không phân biệt dấu / hoa thường; vd gõ `ket` ra `KẾT NỐI WIFI` nhưng không ra `MẤT KẾT NỐI`), xếp theo bảng chữ cái (lưu vẫn theo mới nhất đầu để giới hạn 300 bỏ mục cũ nhất): ↓/↑ chọn, Enter điền vào ô, Esc đóng, `×` xóa gợi ý đó. Chưa chọn gợi ý thì Enter vẫn sang ô kế tiếp. `Ticket mới` không xóa |
 | `ticketWriter.passTags.v1` | Tên tag đã thêm tay ở Chuyển case (§22), **riêng từng team** (`{ sales: [...], mkt: [...], … }`), lưu dạng `@tên` (mỗi team tối đa 300, mới nhất đầu, không trùng), lưu lúc bấm Thêm. Bản `v2026-11-24.14` lưu 1 danh sách chung (mảng) → mỗi team nhận 1 bản. Gõ ô Thêm tag thì gợi ý như ô Tóm tắt (gõ thiếu `@` vẫn ra; người đang có trong danh sách tag thì không gợi ý); chọn gợi ý = thêm luôn. `Ticket mới` không xóa |
+| `ticketWriter.report.v1` | Ticket report, chỉ bản cá nhân (§25): `{ months: { "YYYY-MM": { target, entries: [{ link, point, at }], exported } }, archived: { "YYYY-MM": <gzip base64> } }`. 3 tháng gần nhất để nguyên, cũ hơn nén. Không vào file Sao lưu |
 
 - Lưu sau mỗi thay đổi. Dữ liệu hỏng/không hợp lệ → bỏ qua phần đó, dùng mặc định.
 - Đọc được format cũ (`data[type]` lưu riêng từng loại).
@@ -774,3 +776,24 @@ Cả team dùng chung 1 bot. Nút **Gửi Telegram** cạnh `Copy nội dung` �
 - **Gửi**: khóa nút, `Đang gửi…`; bot gửi tin chữ thường (không định dạng) vào `chatId` của team, rồi ảnh Issue (1 ảnh: ảnh đơn, 2–10: album, hơn 10: nhiều album) trả lời ngay dưới tin đó. Xong → `Đã gửi ✓`, hộp tự đóng, nút `Gửi Telegram` báo `Đã gửi ✓`. Bấm nhiều lần khi đang gửi chỉ gửi 1 lần. Không tự xóa form (vẫn dùng `Ticket mới`).
 - Lỗi → hộp vẫn mở, báo câu dễ hiểu (`telegram.texts`): mạng / proxy chặn · token sai hoặc đã đổi (401) · bot không gửi được vào group (chưa ở trong group, bị xóa, ID sai) · gửi quá nhanh (429, chờ N giây) · lỗi khác kèm mô tả của Telegram. Chữ đã vào group mà ảnh lỗi → báo `Tin chữ ĐÃ vào group, ảnh chưa gửi được (đừng gửi lại cả tin)`.
 - `chatId` từng team ở `config/tickets/pass-case.js`. Hiện **mỗi team 1 group thử riêng** (`test sale` / `test mkt` / `test cs` / `test tech`); chuyển group thật thì thay ID.
+
+## 25. Bản cá nhân: Ticket report, bookmark lấy cả Business ZIP
+
+Chỉ có ở **bản cá nhân**: `index.html` trong repo và `release/ticket-writer-personal.html`. Mọi dòng giữa `<!-- personal -->` … `<!-- /personal -->` trong `index.html` (nút, hộp, `config/personal.js`, file JS của report) bị `build_release.py` bỏ khi tạo bản team `release/ticket-writer.html`; bản team chạy y như trước (`registry.personal()` = null). Gửi cả folder source cho đồng nghiệp = gửi luôn bản cá nhân.
+
+### 25.1 Ticket report
+
+- Nút **Report** ở header hoặc `Alt+R` (chạy cả khi đang gõ, cả khi hộp khác đang mở) → hộp **Ticket report**, con trỏ ở ô link, đang xem tháng hiện tại.
+- Dán link → bấm 1 nút point (`config/personal.js` → `report.points`, hiện `0.5 1 1.5 2 2.5 3 3.5 4 5`) hoặc `Alt+1…9` (point thứ 1…9) = **lưu luôn** vào tháng hiện tại (theo giờ máy) kèm giờ ghi; ô link xóa trống, con trỏ ở lại ô link để dán tiếp. Trong hộp, `Alt+1…4` không chạy Copy của trang.
+- Link trống → báo. Link đã ghi trong tháng (bỏ khoảng trắng, không phân biệt hoa thường) → hỏi `Vẫn ghi thêm 1 lần nữa?`.
+- Chọn tháng ở ô đầu hộp (tháng hiện tại + mọi tháng đã có dữ liệu, mới nhất đầu). Mỗi tháng có **Target tháng** riêng (số, bước 0.5), lưu ngay khi đổi. Dòng tóm tắt: `n ticket · x point · y% target` + thanh tiến độ. Danh sách mới nhất đầu: ngày giờ, link (http/https thì bấm được), point, nút `×` xóa (hỏi xác nhận).
+- **Tải report HTML**: tải 1 file `ticket-report-YYYY-MM.html` của tháng đang xem: số ticket, tổng point, target, % đạt, cột point theo ngày, bảng ticket. Mở bằng trình duyệt, không cần app.
+- **Hết tháng**: mở app sang tháng mới → tự tải HTML của tháng đã qua (có dữ liệu, chưa tải lần nào), mỗi lần mở app tối đa 1 file (Chrome chặn tự tải nhiều file), đánh dấu đã tải.
+- **Lưu trữ**: localStorage `ticketWriter.report.v1` (không đổi key). Giữ nguyên 3 tháng gần nhất kể cả tháng hiện tại (`report.keepMonths`); tháng cũ hơn khi mở app được **nén gzip** (base64) và **giữ mãi** (vài chục KB / năm). Tháng đã nén: xem và tải HTML được, không sửa / xóa dòng, không đổi target; hiện `(đã nén)` ở ô chọn tháng. Nén lỗi thì giữ nguyên, lần mở sau thử lại. Không lưu được (bộ nhớ đầy / bị chặn) → báo, dữ liệu còn tới khi đóng trang: tải HTML ngay. Report không vào file Sao lưu (§23).
+
+### 25.2 Bookmark Lấy thông tin tiệm lấy cả Business ZIP
+
+- Bản cá nhân tạo bookmark (§22.4) có thêm selector ZIP (`config/personal.js` → `shopGrab`): trang **Lead** lấy thêm Business ZIP như trước `v2026-11-27.4` (ô chọn react-select có giá trị dạng ZIP; nhiều ô khác nhau → bỏ trống). Thông báo của bookmark ghi `ZIP …`, thiếu thì `Không thấy: Business ZIP`.
+- Dán thông tin tiệm (§22.4) ở bản cá nhân nhận thêm trường `zip` → ô ZIP Code. Bản team vẫn bỏ ZIP.
+- Phải kéo lại bookmark từ hộp Cài bookmark của bản cá nhân.
+

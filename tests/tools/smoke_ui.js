@@ -316,20 +316,23 @@
     clickText('#form', 'MKT');
     await settle();
     // Ctrl+V chữ do bookmark "Lấy thông tin tiệm" copy (đọc clipboard thật thì headless bị chặn): điền form, không dán thô vào ô
+    // Bản team bỏ ZIP (FRT tự hỏi); bản cá nhân (config/personal.js) nhận ZIP
+    const pastedZip = TW.registry.personal() ? '75001' : '';
+    const zipLine = pastedZip ? '\nZipcode: ' + pastedZip : '';
     const shopData = new DataTransfer();
     shopData.setData('text/plain', JSON.stringify({ app: 'ticket-writer-shop', lead: 'https://portal/lead/1', shop: 'SMOKE NAILS', mid: '123', zip: '75001' }));
     $('#pass_contact').dispatchEvent(new ClipboardEvent('paste', { clipboardData: shopData, bubbles: true, cancelable: true }));
     await settle();
-    check('Chuyển case: có nút Dán thông tin tiệm; Ctrl+V chữ của bookmark => điền Link Lead, Tên tiệm, MID; ZIP bỏ qua (FRT tự hỏi)',
-      !!$$('.pass-shop button').find(node => node.textContent === 'Dán thông tin tiệm') && $('#pass_shop').value === 'SMOKE NAILS' && $('#pass_zip').value === '' &&
-      $('#pass_contact').value === '' && $('#outBody').textContent.startsWith('Link Lead: https://portal/lead/1\nTên tiệm: SMOKE NAILS\nMID: 123'), $('#outBody').textContent);
+    check('Chuyển case: có nút Dán thông tin tiệm; Ctrl+V chữ của bookmark => điền Link Lead, Tên tiệm, MID; ZIP chỉ bản cá nhân nhận',
+      !!$$('.pass-shop button').find(node => node.textContent === 'Dán thông tin tiệm') && $('#pass_shop').value === 'SMOKE NAILS' && $('#pass_zip').value === pastedZip &&
+      $('#pass_contact').value === '' && $('#outBody').textContent.startsWith('Link Lead: https://portal/lead/1\nTên tiệm: SMOKE NAILS' + zipLine + '\nMID: 123'), $('#outBody').textContent);
     const bodyData = new DataTransfer();
     bodyData.setData('text/plain', JSON.stringify({ app: 'ticket-writer-shop', shop: 'BODY NAILS' }));
     document.activeElement.blur();
     document.body.dispatchEvent(new ClipboardEvent('paste', { clipboardData: bodyData, bubbles: true, cancelable: true }));
     await settle();
     check('Chuyển case: Ctrl+V không đứng trong ô nào cũng điền (không cần quyền clipboard); cạnh nút có gợi ý Ctrl+V',
-      $('#pass_shop').value === 'BODY NAILS' && $('#pass_zip').value === '' && $('#pass_shopStatus').textContent.startsWith('Đã điền: Tên tiệm'),
+      $('#pass_shop').value === 'BODY NAILS' && $('#pass_zip').value === pastedZip && $('#pass_shopStatus').textContent.startsWith('Đã điền: Tên tiệm'),
       [$('#pass_shop').value, $('#pass_shopStatus').textContent]);
     clickText('#form', 'CS');
     await settle();
@@ -339,7 +342,7 @@
     await settle();
     check('Chuyển case CS: Ctrl+V chữ bookmark lấy trên trang ticket => điền Link Ticket, Tên tiệm, MID, Issue; không còn ô tick Assign',
       $('#pass_ticket').value === 'https://portal/v2/helpdesk/ticket/9#' && $('#pass_issue').value === 'PAX - SUCCESS' && !$('#pass_assign') &&
-      $('#outBody').textContent.startsWith('Link Ticket: https://portal/v2/helpdesk/ticket/9#\nTên tiệm: TICKET NAILS\nMID: 4966'), $('#outBody').textContent);
+      $('#outBody').textContent.startsWith('Link Ticket: https://portal/v2/helpdesk/ticket/9#\nTên tiệm: TICKET NAILS' + zipLine + '\nMID: 4966'), $('#outBody').textContent);
     // Gửi Telegram: chỉ mở hộp xem trước, không gửi thật (smoke không gọi mạng). Đang tạm ẩn (config telegram.hidden) thì chỉ kiểm tra đã ẩn.
     if (TW.registry.app().telegram.hidden) {
       key($('#pass_issue'), { key: 'g', altKey: true });
@@ -747,6 +750,27 @@
     $('#backupImport').dispatchEvent(new Event('change'));
     await until(() => String(alerts[alerts.length - 1]).startsWith('File không phải file sao lưu'), 5000);
     check('Khôi phục: file không phải sao lưu => báo, không tải lại trang', String(alerts[alerts.length - 1]).startsWith('File không phải file sao lưu'), alerts.slice(-1));
+
+    // Ticket report: chỉ bản cá nhân (index.html, release/ticket-writer-personal.html); bản team không có gì
+    if ($('#reportBtn')) {
+      key(document.body, { key: 'r', altKey: true });
+      await wait(50);
+      check('Report: Alt+R mở hộp, con trỏ ở ô link', $('#reportDlg').open && focused() === 'reportLink', focused());
+      const rowsBefore = $$('#reportList .report-row').length;
+      const copiesBefore = copiedTexts.length;
+      type($('#reportLink'), 'https://smoke/ticket/' + Date.now());
+      key($('#reportLink'), { key: '2', altKey: true });
+      await until(() => $$('#reportList .report-row').length === rowsBefore + 1, 3000);
+      check('Report: Alt+2 lưu với point thứ 2, xóa ô link, không chạy Copy nội dung (Alt+2 của trang)',
+        $$('#reportList .report-row').length === rowsBefore + 1 && $('#reportLink').value === '' && copiedTexts.length === copiesBefore &&
+        $('#reportList .report-row b').textContent === '1', [$$('#reportList .report-row').length, rowsBefore, copiedTexts.length - copiesBefore]);
+      const packer = TW.infra.textPacker.createTextPacker();
+      const packed = await packer.pack('{"link":"https://t/1 ✓"}');
+      check('Report: nén gzip thật (CompressionStream) giải nén lại đúng', !!packed && await packer.unpack(packed) === '{"link":"https://t/1 ✓"}', packed);
+      $('#reportClose').click();
+    } else {
+      check('Bản team: không có hộp Report, không có config cá nhân', !$('#reportDlg') && !TW.registry.personal(), null);
+    }
   } catch (error) {
     log.push('FAIL exception :: ' + error.stack);
   }

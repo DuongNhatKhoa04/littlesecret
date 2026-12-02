@@ -1,0 +1,88 @@
+// tests/report.test.js — Ticket report (bản cá nhân): ghi link + point, trùng link, target từng tháng, hết tháng tải HTML 1 lần, nén tháng cũ, dữ liệu hỏng.
+(function (TW) {
+  'use strict';
+
+  const { test, assertEqual, assert } = TW.tests;
+  const R = TW.domain.ticketReport;
+  const { buildReportHtml } = TW.domain.ticketReportHtml;
+  const { createTicketReportService } = TW.application.ticketReportService;
+  const config = TW.registry.personal().report;
+
+  // Packer giả: không dùng CompressionStream thật (headless giờ ảo đôi khi treo khi đọc stream)
+  const packer = { pack: async (text) => 'Z' + text, unpack: async (packed) => packed.startsWith('Z') ? packed.slice(1) : null };
+
+  function setup(saved, { date = new Date(2026, 11, 15, 9, 30), writeOk = true } = {}) {
+    const data = { [config.storageKey]: saved };
+    const storage = { read: (key) => data[key] === undefined ? null : data[key], write: (key, value) => { if (writeOk) data[key] = JSON.parse(JSON.stringify(value)); return writeOk; } };
+    const downloads = [];
+    const files = { download: (fileName, text, type) => downloads.push({ fileName, text, type }) };
+    let now = date;
+    let tick = 0;
+    const service = createTicketReportService({ config, storage, packer, files, now: () => new Date(now.getTime() + tick++) });
+    return { data, downloads, service, setNow: (next) => { now = next; } };
+  }
+  const saved = (setupResult) => setupResult.data[config.storageKey];
+
+  test('report: ghi link + point vào tháng hiện tại; link trống => empty; trùng link trong tháng => duplicate, cho phép thì ghi', () => {
+    const { service, ...rest } = setup(null);
+    assertEqual([service.add({ link: '  ', point: 1 }), service.add({ link: ' https://t/1 ', point: 1.5 })], ['empty', 'saved']);
+    assertEqual(service.add({ link: 'HTTPS://T/1', point: 1 }), 'duplicate');
+    assertEqual(service.add({ link: 'https://t/1', point: 1, allowDuplicate: true }), 'saved');
+    const month = saved(rest).months['2026-12'];
+    assertEqual([month.entries.length, month.entries[0].link, month.entries[0].point], [2, 'https://t/1', 1.5]);
+    assertEqual(R.summarizeMonth({ ...month, target: 5 }), { count: 2, points: 2.5, target: 5, percent: 50 });
+  });
+
+  test('report: target lưu riêng từng tháng; xóa 1 dòng theo giờ ghi; không lưu được => unsaved', async () => {
+    const { service, ...rest } = setup(null);
+    service.add({ link: 'a', point: 1 });
+    service.add({ link: 'b', point: 2 });
+    service.setTarget('2026-12', 120);
+    service.setTarget('2026-11', 100);
+    const { data } = await service.readMonth('2026-12');
+    service.remove('2026-12', data.entries[0].at);
+    const months = saved(rest).months;
+    assertEqual([months['2026-12'].target, months['2026-11'].target, months['2026-12'].entries.map(e => e.link)], [120, 100, ['b']]);
+    assertEqual(setup(null, { writeOk: false }).service.add({ link: 'x', point: 1 }), 'unsaved');
+  });
+
+  test('report: mở app tháng mới => tải HTML tháng trước 1 lần; giữ 3 tháng gần nhất, cũ hơn nén nhưng vẫn đọc / tải được', async () => {
+    const entry = (link) => ({ link, point: 1, at: new Date(2026, 7, 3, 10).getTime() });
+    const result = setup({ months: {
+      '2026-08': { target: 10, entries: [entry('aug')], exported: true },
+      '2026-09': { target: 0, entries: [], exported: false },
+      '2026-11': { target: 50, entries: [entry('nov')], exported: false }
+    } });
+    assertEqual(await result.service.closeFinishedMonths(), '2026-11');
+    assertEqual([result.downloads.length, result.downloads[0].fileName, result.downloads[0].type], [1, 'ticket-report-2026-11.html', 'text/html']);
+    const report = saved(result);
+    assertEqual([Object.keys(report.months).sort(), Object.keys(report.archived), report.months['2026-11'].exported], [['2026-11'], ['2026-08', '2026-09'], true]);
+    assertEqual(await result.service.closeFinishedMonths(), null);   // đã tải rồi thì không tải lại
+    assertEqual(result.downloads.length, 1);
+    const old = await result.service.readMonth('2026-08');
+    assertEqual([old.archived, old.data.target, old.data.entries[0].link, result.service.isArchived('2026-08')], [true, 10, 'aug', true]);
+    assertEqual(result.service.remove('2026-08', old.data.entries[0].at), false);   // tháng đã nén chỉ xem
+    assertEqual(result.service.months(), ['2026-12', '2026-11', '2026-09', '2026-08']);
+    assert(await result.service.downloadHtml('2026-08'));
+  });
+
+  test('report: dữ liệu hỏng / lạ bị bỏ; bản nén hỏng => readMonth null', async () => {
+    const clean = R.sanitizeReport({ months: { '2026-12': { target: -1, entries: [{ link: 'x', point: 1, at: 1 }, { link: '', point: 1, at: 2 }, { link: 'y', point: 'a', at: 3 }] }, hack: {} }, archived: { '2026-01': 'bad', '2026-02': 5 } });
+    assertEqual(clean, { months: { '2026-12': { target: 0, entries: [{ link: 'x', point: 1, at: 1 }], exported: false } }, archived: { '2026-01': 'bad' } });
+    assertEqual([R.sanitizeReport(null), R.sanitizeReport('x')], [{ months: {}, archived: {} }, { months: {}, archived: {} }]);
+    assertEqual(await setup(clean).service.readMonth('2026-01'), null);
+    assertEqual([R.shiftMonth('2026-01', -1), R.shiftMonth('2026-12', 1), R.monthsToArchive({ months: { '2026-09': 0, '2026-10': 0 } }, { current: '2026-12', keepMonths: 3 })],
+      ['2025-12', '2027-01', ['2026-09']]);
+  });
+
+  test('report HTML: escape chữ, chỉ link http(s) mới bấm được, point theo ngày', () => {
+    const at = new Date(2026, 11, 2, 8, 5).getTime();
+    const { fileName, html } = buildReportHtml({ month: '2026-12', data: { target: 4, entries: [
+      { link: 'https://t/1?a=1&b=<x>', point: 1.5, at }, { link: 'javascript:alert(1)', point: 0.5, at: at + 1 }
+    ] } });
+    assertEqual(fileName, 'ticket-report-2026-12.html');
+    assert(html.includes('<a href="https://t/1?a=1&amp;b=&lt;x&gt;"'), 'link http phải là <a> đã escape');
+    assert(!html.includes('href="javascript:'), 'không tạo link javascript:');
+    assert(html.includes('<b>2</b><span>point</span>') && html.includes('50%') && html.includes('02/12 08:05'), 'tổng point, % target, ngày giờ');
+  });
+})(window.TW);

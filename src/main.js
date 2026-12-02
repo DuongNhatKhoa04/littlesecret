@@ -11,7 +11,8 @@
   const files = I.files.createFileAdapter();
   const screenCapture = I.screenCapture.createScreenCapture();
   const ticketFill = I.ticketFill.createTicketFill(registry.app().ticketFill);
-  const shopGrab = I.shopGrab.createShopGrab(registry.app().shopGrab);
+  const personal = registry.personal();   // null = bản team
+  const shopGrab = I.shopGrab.createShopGrab({ ...registry.app().shopGrab, ...(personal ? personal.shopGrab : {}) });
   const telegramBot = I.telegramBot.createTelegramBot(registry.app().telegram);
   const imageStore = I.imageStore.createImageStore(registry.app().imageDbName);
   const quota = I.storageQuota.createStorageQuota();
@@ -107,4 +108,9 @@
   output.render();
   notices.checkStorage();
   if (phoneEnabled) phoneService.resume();
+  if (personal) {
+    const reportService = A.ticketReportService.createTicketReportService({ config: personal.report, storage, packer: I.textPacker.createTextPacker(), files });
+    U.reportDialog.createReportDialog({ reportService, points: personal.report.points, openKey: personal.report.openKey });
+    reportService.closeFinishedMonths();
+  }
 })(window.TW);
