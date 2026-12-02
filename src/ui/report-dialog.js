@@ -9,7 +9,9 @@
   const pad = (value) => String(value).padStart(2, '0');
   const MESSAGES = {
     empty: 'Dán link ticket trước.',
-    unsaved: 'Đã ghi nhưng KHÔNG lưu được xuống máy (bộ nhớ đầy / bị chặn): tải report HTML ngay để giữ số liệu.',
+    unsaved: 'Đã ghi nhưng KHÔNG lưu được trong trình duyệt (bộ nhớ đầy / bị chặn). Đã tải file ticket-report-….json: giữ file này, sau đó Nhập file report để nạp lại.',
+    badFile: 'File không phải file report của Ticket Writer (ticket-report-YYYY-MM-DD.json).',
+    imported: ({ added, saved }) => `Đã nhập: thêm ${added} ticket.` + (saved ? '' : '\nKHÔNG lưu được trong trình duyệt (bộ nhớ đầy / bị chặn).'),
     duplicate: (link) => `Link này đã ghi trong tháng:\n${link}\nVẫn ghi thêm 1 lần nữa?`,
     badArchive: 'Không đọc được dữ liệu đã nén của tháng này.'
   };
@@ -20,6 +22,7 @@
     const link = $('#reportLink');
     const monthSelect = $('#reportMonth');
     const target = $('#reportTarget');
+    const workingDays = $('#reportDays');
     let shownMonth = reportService.current();
 
     points.forEach((point, index) => $('#reportPoints').append(button('', formatPoints(point), {
@@ -48,6 +51,15 @@
       return row;
     }
 
+    /** Dòng KPI: cần target + số ngày làm mới tính được. */
+    function kpiText({ target: goal, workingDays: days, kpiPerDay, missing, daysWorked, daysLeft, needPerDay }) {
+      if (!goal || !days) return 'Nhập Target tháng và Số ngày làm để xem KPI / ngày và số point còn thiếu.';
+      const head = `KPI ${kpiPerDay} point / ngày · đã làm ${daysWorked}/${days} ngày · `;
+      if (!missing) return head + 'đã đạt target ✓';
+      return head + `còn thiếu ${formatPoints(missing)} point` +
+        (daysLeft ? ` · còn ${daysLeft} ngày → cần ${needPerDay} point / ngày` : ' · hết ngày làm theo số đã nhập');
+    }
+
     async function render() {
       monthSelect.replaceChildren(...reportService.months().map(month => {
         const option = el('option', '', month + (reportService.isArchived(month) ? ' (đã nén)' : ''));
@@ -60,10 +72,14 @@
       if (month !== shownMonth) return;   // đã đổi tháng trong lúc giải nén
       const list = $('#reportList');
       if (!result) { list.replaceChildren(el('p', 'empty', MESSAGES.badArchive)); return; }
-      const { count, points: total, target: goal, percent } = summarizeMonth(result.data);
+      const summary = summarizeMonth(result.data);
+      const { count, points: total, target: goal, percent } = summary;
       if (document.activeElement !== target) target.value = goal || '';
+      if (document.activeElement !== workingDays) workingDays.value = summary.workingDays || '';
       target.disabled = result.archived;
+      workingDays.disabled = result.archived;
       $('#reportSummary').textContent = `${count} ticket · ${formatPoints(total)} point` + (goal ? ` · ${percent}% target` : '');
+      $('#reportKpi').textContent = kpiText(summary);
       $('#reportProgress').value = Math.min(100, percent);
       const editable = !result.archived;
       const rows = [...result.data.entries].sort((a, b) => b.at - a.at).map(entry => entryRow(month, entry, editable));
@@ -78,7 +94,8 @@
     }
 
     monthSelect.addEventListener('change', () => { shownMonth = monthSelect.value; render(); });
-    target.addEventListener('change', () => { reportService.setTarget(shownMonth, Number(target.value) || 0); render(); });
+    target.addEventListener('change', () => { reportService.setPlan(shownMonth, { target: Number(target.value) || 0 }); render(); });
+    workingDays.addEventListener('change', () => { reportService.setPlan(shownMonth, { workingDays: Number(workingDays.value) || 0 }); render(); });
     // Alt+số trong hộp = chọn point; chặn không cho lan ra Alt+1…4 (copy) của trang.
     dialog.addEventListener('keydown', (event) => {
       if (!event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
@@ -95,6 +112,16 @@
     });
     $('#reportBtn').addEventListener('click', open);
     $('#reportClose').addEventListener('click', () => dialog.close());
+    const picker = $('#reportImport');
+    $('#reportImportBtn').addEventListener('click', () => picker.click());
+    picker.addEventListener('change', async () => {
+      const file = picker.files[0];
+      picker.value = '';   // chọn lại cùng file vẫn chạy
+      if (!file) return;
+      const result = await reportService.importFile(file);
+      alert(result ? MESSAGES.imported(result) : MESSAGES.badFile);
+      render();
+    });
     $('#reportHtml').addEventListener('click', async () => {
       if (await reportService.downloadHtml(shownMonth)) flash($('#reportHtml'), 'Đã tải ✓'); else alert(MESSAGES.badArchive);
     });

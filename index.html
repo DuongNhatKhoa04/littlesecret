@@ -131,14 +131,18 @@
     <div class="seg" id="reportPoints" role="group" aria-label="Point (bấm là lưu)"></div>
     <div class="report-stats">
       <label>Target tháng <input class="text" id="reportTarget" type="number" min="0" step="0.5"></label>
+      <label>Số ngày làm <input class="text" id="reportDays" type="number" min="0" max="31" step="1"></label>
       <span id="reportSummary"></span>
     </div>
+    <p class="report-kpi" id="reportKpi"></p>
     <progress id="reportProgress" max="100" value="0"></progress>
     <div class="report-list" id="reportList"></div>
   </div>
   <div class="dfoot">
     <span class="status" id="reportStatus" role="status"> </span>
     <span class="spacer"></span>
+    <button type="button" class="ghost" id="reportImportBtn" title="Mất dữ liệu (xóa dữ liệu trình duyệt, đổi máy): chọn file ticket-report-YYYY-MM-DD.json mới nhất trong Downloads. Gộp vào, không xóa gì">Nhập file report</button>
+    <input type="file" id="reportImport" accept=".json,application/json" hidden>
     <button type="button" class="copy" id="reportHtml" title="Tải report tháng đang xem thành 1 file HTML (hết tháng app tự tải 1 lần)">Tải report HTML</button>
   </div>
 </dialog>
@@ -312,6 +316,7 @@
 <!-- personal -->
 <script src="src/domain/ticket-report.js"></script>
 <script src="src/domain/ticket-report-html.js"></script>
+<script src="src/domain/ticket-report-file.js"></script>
 <!-- /personal -->
 
 <!-- application -->

@@ -10,7 +10,7 @@ Mọi thứ nằm trên **máy đang dùng**, trong profile trình duyệt / tà
 |---|---|---|
 | Ticket đang nhập, form SMS, chế độ xem (`ticketWriter.v1`) | localStorage | `Ticket mới`, xóa dữ liệu trình duyệt |
 | Template, Loại tự thêm, tên nhân viên, giao diện, link phone-upload | localStorage (key ở REQUIREMENTS §12) | Xóa trong app / xóa dữ liệu trình duyệt |
-| Ticket report (bản cá nhân: link ticket, point, target; tháng cũ nén gzip) | localStorage `ticketWriter.report.v1` | Xóa dòng trong hộp Report / xóa dữ liệu trình duyệt |
+| Ticket report (bản cá nhân: link ticket, point, target; tháng cũ nén gzip) | localStorage `ticketWriter.report.v1`; mỗi ngày 1 file `ticket-report-YYYY-MM-DD.json` + file HTML cuối tháng trong Downloads | Xóa dòng trong hộp Report / xóa dữ liệu trình duyệt; file trong Downloads tự xóa |
 | Ảnh đang dán | IndexedDB `ticketWriter.images.v1` | `Ticket mới`, `Xóa hết ảnh`, `Mở file đã lưu`, xóa dữ liệu trình duyệt |
 | File tải xuống: ZIP / PDF ảnh, ticket offline (`OFF-….json/.zip`), `ticket-templates.json`, sao lưu (`ticket-writer-backup-….json`) | Thư mục Downloads | Người dùng tự xóa |
 | Mã bí mật phone-upload | `%LOCALAPPDATA%\TicketWriter\` | Người dùng tự xóa |

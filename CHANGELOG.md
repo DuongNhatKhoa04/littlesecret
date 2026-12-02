@@ -4,6 +4,7 @@ Mỗi lần tăng `version` trong `config/app.js` thì thêm 1 dòng ở đầu 
 
 ## 2026-12-02
 
+- `v2026-12-02.2` · Ticket report (bản cá nhân): ô **Số ngày làm** từng tháng → dòng KPI (point / ngày = target ÷ số ngày làm, làm tròn lên như file Excel; ngày đã làm; còn thiếu bao nhiêu point; cần bao nhiêu point / ngày cho số ngày còn lại), file HTML có thêm KPI / ngày và ngày đã làm. Ticket đầu tiên mỗi ngày tự tải `ticket-report-YYYY-MM-DD.json` (toàn bộ report; không lưu được trong trình duyệt thì tải ngay); nút **Nhập file report** gộp file đó lại (không xóa gì). §25.1
 - `v2026-12-02.1` · **Bản cá nhân** (`release/ticket-writer-personal.html`, `config/personal.js`): nút **Report** / `Alt+R` ghi ticket đã làm (dán link → bấm point hoặc `Alt+1…9` là lưu), target từng tháng, hết tháng tự tải 1 file HTML report, tháng cũ hơn 3 tháng nén gzip (giữ mãi); bookmark Lấy thông tin tiệm lấy lại Business ZIP ở trang Lead (phải kéo lại bookmark từ bản cá nhân). `build_release.py` ra 2 file; bản team không đổi gì. §25
 
 ## 2026-12-01

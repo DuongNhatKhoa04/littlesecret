@@ -30,7 +30,7 @@ Double-click `tests/index.html`. Dòng đầu hiện `PASS x/x` (xanh) hoặc `F
 | `palette.test.js` | Màu giao diện: mặc định Tím, chọn Hồng lưu trên máy, giá trị lạ bỏ qua. |
 | `theme.test.js` | Nút giao diện: mặc định Tự động, xoay vòng, lưu lựa chọn. |
 | `phone.test.js` | Nhận ảnh iOS: đọc link máy tính, hỏi hàng chờ, giao ảnh, mất kết nối, link iPad / đổi mã. Mã QR: kích thước, ô tìm vị trí, chọn phiên bản theo độ dài. |
-| `report.test.js` | Ticket report (bản cá nhân): ghi link + point, trùng link, target từng tháng, xóa dòng, hết tháng tải HTML 1 lần, nén tháng ngoài 3 tháng gần nhất (packer giả), dữ liệu hỏng, HTML escape / chỉ link http(s). |
+| `report.test.js` | Ticket report (bản cá nhân): ghi link + point, trùng link, target + số ngày làm từng tháng, KPI / ngày (làm tròn lên), còn thiếu, cần / ngày còn lại, file JSON tự tải mỗi ngày, nhập file gộp không nhân đôi, xóa dòng, hết tháng tải HTML 1 lần, nén tháng ngoài 3 tháng gần nhất (packer giả), dữ liệu hỏng, HTML escape / chỉ link http(s). |
 | `summary-history.test.js` | Gợi ý Tóm tắt: dữ liệu hỏng, mới nhất đầu, không trùng, xóa 1 gợi ý. |
 | `sms-segments.test.js` | Đếm segment SMS như Twilio: GSM-7 160 / 153, ký tự mở rộng tính 2, UCS-2 70 / 67, emoji / cụm ghép không bị cắt đôi, chỉ ra ký tự làm thành UCS-2. |
 | `sms.test.js` | SMS Promotion: tin nhắn đúng mẫu, trường còn thiếu, đọc/lưu state, khối SMS trong Hỗ trợ merchant: chi tiết SMS vào mục Đã support, không đụng title. |

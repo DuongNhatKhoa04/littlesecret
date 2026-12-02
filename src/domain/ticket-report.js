@@ -1,4 +1,4 @@
-// src/domain/ticket-report.js — Ticket report cá nhân: mỗi tháng 1 target + danh sách ticket (link, point, giờ ghi). Hàm thuần, trả object mới.
+// src/domain/ticket-report.js — Ticket report cá nhân: mỗi tháng 1 target + số ngày làm + danh sách ticket (link, point, giờ ghi). Hàm thuần, trả object mới.
 (function (TW) {
   'use strict';
 
@@ -6,8 +6,10 @@
   const MAX_LINK_LENGTH = 500;
 
   /** @typedef {{ link: string, point: number, at: number }} ReportEntry */
-  /** @typedef {{ target: number, entries: ReportEntry[], exported: boolean }} ReportMonth   exported = đã tự tải file HTML khi hết tháng */
-  /** @typedef {{ months: Object<string, ReportMonth>, archived: Object<string, string> }} Report   archived: tháng cũ đã nén (chuỗi gzip base64) */
+  /** @typedef {{ target: number, workingDays: number, entries: ReportEntry[], exported: boolean }} ReportMonth
+   *  workingDays: số ngày đi làm trong tháng (0 = chưa nhập) · exported = đã tự tải file HTML khi hết tháng */
+  /** @typedef {{ months: Object<string, ReportMonth>, archived: Object<string, string>, backupDay: string }} Report
+   *  archived: tháng cũ đã nén (chuỗi gzip base64) · backupDay: ngày (2026-12-02) đã tự tải file sao lưu report, '' = chưa */
 
   const pad = (value) => String(value).padStart(2, '0');
   /** @param {Date} date @returns {string} dạng 2026-12 theo giờ máy */
@@ -19,7 +21,7 @@
   }
 
   const isNumber = (value) => typeof value === 'number' && Number.isFinite(value) && value >= 0;
-  const emptyMonth = () => ({ target: 0, entries: [], exported: false });
+  const emptyMonth = () => ({ target: 0, workingDays: 0, entries: [], exported: false });
 
   /** @returns {ReportMonth} */
   function sanitizeMonth(raw) {
@@ -27,7 +29,8 @@
     const entries = (Array.isArray(source.entries) ? source.entries : [])
       .filter(entry => entry && typeof entry.link === 'string' && entry.link.trim() && isNumber(entry.point) && isNumber(entry.at))
       .map(({ link, point, at }) => ({ link: link.trim().slice(0, MAX_LINK_LENGTH), point, at }));
-    return { target: isNumber(source.target) ? source.target : 0, entries, exported: source.exported === true };
+    const numberOr0 = (value) => (isNumber(value) ? value : 0);
+    return { target: numberOr0(source.target), workingDays: Math.floor(numberOr0(source.workingDays)), entries, exported: source.exported === true };
   }
 
   /** Dữ liệu đọc từ máy (có thể hỏng / bản cũ) => Report hợp lệ. @returns {Report} */
@@ -36,7 +39,8 @@
     const pick = (object, accept) => Object.fromEntries(Object.entries(object && typeof object === 'object' ? object : {})
       .filter(([key, value]) => MONTH_PATTERN.test(key) && accept(value)));
     const months = Object.fromEntries(Object.entries(pick(source.months, () => true)).map(([key, value]) => [key, sanitizeMonth(value)]));
-    return { months, archived: pick(source.archived, value => typeof value === 'string' && value.length > 0) };
+    const backupDay = typeof source.backupDay === 'string' ? source.backupDay : '';
+    return { months, archived: pick(source.archived, value => typeof value === 'string' && value.length > 0), backupDay };
   }
 
   const withMonth = (report, key, change) =>
@@ -49,16 +53,33 @@
 
   /** Xóa 1 dòng theo giờ ghi (người bấm không ghi được 2 dòng cùng 1 ms). */
   const removeEntry = (report, { month, at }) => withMonth(report, month, data => ({ ...data, entries: data.entries.filter(entry => entry.at !== at) }));
-  const setTarget = (report, { month, target }) => withMonth(report, month, data => ({ ...data, target: isNumber(target) ? target : 0 }));
+  /** Đổi target và / hoặc số ngày làm của 1 tháng (trường không truyền thì giữ). */
+  function setPlan(report, { month, target, workingDays }) {
+    const valid = (value, fallback) => (value === undefined ? fallback : isNumber(value) ? value : 0);
+    return withMonth(report, month, data => ({ ...data, target: valid(target, data.target), workingDays: Math.floor(valid(workingDays, data.workingDays)) }));
+  }
   const markExported = (report, month) => withMonth(report, month, data => ({ ...data, exported: true }));
 
   /** Cùng link (bỏ khoảng trắng, không phân biệt hoa thường) đã ghi trong tháng chưa. */
   const hasLink = (data, link) => data.entries.some(entry => entry.link.toLowerCase() === link.trim().toLowerCase());
 
-  /** @param {ReportMonth} data */
+  /**
+   * kpiPerDay = target / số ngày làm, làm tròn LÊN như file Excel (250 / 22 = 11.36 → 12). Ngày đã làm = số ngày có ghi ticket.
+   * needPerDay = point còn thiếu chia đều cho số ngày làm còn lại (làm tròn lên). Chưa nhập target / số ngày làm => 0.
+   * @param {ReportMonth} data
+   */
   function summarizeMonth(data) {
+    const { target, workingDays } = data;
     const points = data.entries.reduce((sum, entry) => sum + entry.point, 0);
-    return { count: data.entries.length, points, target: data.target, percent: data.target ? Math.round(points / data.target * 100) : 0 };
+    const daysWorked = new Set(data.entries.map(entry => new Date(entry.at).getDate())).size;
+    const missing = Math.max(0, target - points);
+    const daysLeft = Math.max(0, workingDays - daysWorked);
+    return {
+      count: data.entries.length, points, target, percent: target ? Math.round(points / target * 100) : 0, missing,
+      workingDays, daysWorked, daysLeft,
+      kpiPerDay: target && workingDays ? Math.ceil(target / workingDays) : 0,
+      needPerDay: missing && daysLeft ? Math.ceil(missing / daysLeft) : 0
+    };
   }
 
   /** Tháng (chưa nén) nằm ngoài keepMonths tháng gần nhất tính từ current. */
@@ -75,14 +96,14 @@
   function archiveMonth(report, { month, packed }) {
     const months = { ...report.months };
     delete months[month];
-    return { months, archived: { ...report.archived, [month]: packed } };
+    return { ...report, months, archived: { ...report.archived, [month]: packed } };
   }
 
   /** Mọi tháng có dữ liệu + tháng hiện tại, mới nhất trước. */
   const listMonths = (report, current) => [...new Set([current, ...Object.keys(report.months), ...Object.keys(report.archived)])].sort().reverse();
 
   TW.domain.ticketReport = {
-    monthKey, shiftMonth, sanitizeReport, sanitizeMonth, emptyMonth, addEntry, removeEntry, setTarget, markExported, hasLink,
+    monthKey, shiftMonth, sanitizeReport, sanitizeMonth, emptyMonth, addEntry, removeEntry, setPlan, markExported, hasLink,
     summarizeMonth, monthsToArchive, unexportedPastMonths, archiveMonth, listMonths
   };
 })(window.TW);

@@ -55,6 +55,7 @@ dialog::backdrop { background: rgba(0, 0, 0, .4); }
 .report-body #reportLink { width: 100%; }
 .report-stats { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
 .report-stats input { width: 90px; margin-left: 6px; }
+.report-kpi { margin: 0; font-weight: 600; }
 .report-body progress { width: 100%; accent-color: var(--accent); }
 .report-list { min-height: 80px; }
 .report-row { display: flex; align-items: center; gap: 10px; padding: 4px 0; border-bottom: 1px solid var(--line); }

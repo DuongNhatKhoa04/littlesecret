@@ -1,9 +1,11 @@
-// src/application/ticket-report-service.js — Ticket report cá nhân: ghi link + point, target từng tháng, hết tháng tự tải file HTML, tháng cũ nén lại.
+// src/application/ticket-report-service.js — Ticket report cá nhân: ghi link + point, target từng tháng, hết tháng tự tải file HTML, tháng cũ nén lại,
+// mỗi ngày tự tải 1 file JSON sao lưu (mất dữ liệu trình duyệt thì nhập lại).
 (function (TW) {
   'use strict';
 
   const R = TW.domain.ticketReport;
   const { buildReportHtml } = TW.domain.ticketReportHtml;
+  const F = TW.domain.ticketReportFile;
   const HTML_TYPE = 'text/html';
 
   /**
@@ -50,23 +52,53 @@
       return pending || null;
     }
 
+    /**
+     * Ticket đầu tiên trong ngày: tải file JSON toàn bộ report (gồm cả ngày hôm trước). Gắn vào lúc ghi ticket chứ không lúc mở app:
+     * mở app có thể đã tự tải file HTML cuối tháng, Chrome chặn trang tự tải file thứ 2.
+     */
+    function downloadBackup() {
+      const { fileName, text } = F.createReportFile({ report, savedAt: now() });
+      files.download(fileName, text);
+    }
+
+    function backupDaily() {
+      const today = F.dayKey(now());
+      if (report.backupDay === today) return;
+      downloadBackup();
+      commit({ ...report, backupDay: today });
+    }
+
+    /** Gộp file sao lưu report vào máy (không xóa gì). null = không phải file report. */
+    async function importFile(file) {
+      const incoming = F.parseReportFile(await files.readJson(file));
+      if (!incoming) return null;
+      const { report: merged, added } = F.mergeReports(report, incoming);
+      return { added, saved: commit(merged) };
+    }
+
     return {
       current,
+      importFile,
       months: () => R.listMonths(report, current()),
       readMonth,
       isArchived: (month) => month in report.archived,
       /**
        * Ghi 1 ticket vào tháng hiện tại. Link trống => 'empty'; link đã có trong tháng và chưa cho phép trùng => 'duplicate'.
-       * @returns {'saved'|'unsaved'|'empty'|'duplicate'}   unsaved = đã ghi trong phiên nhưng không lưu được xuống máy
+       * Lưu được thì xong ticket đầu tiên trong ngày tự tải file sao lưu.
+       * @returns {'saved'|'unsaved'|'empty'|'duplicate'}   unsaved = không lưu được xuống máy, đã tải file sao lưu thay
        */
       add({ link, point, allowDuplicate = false }) {
         if (!link.trim()) return 'empty';
         const month = current();
         if (!allowDuplicate && R.hasLink(report.months[month] || R.emptyMonth(), link)) return 'duplicate';
-        return commit(R.addEntry(report, { month, link, point, at: now().getTime() })) ? 'saved' : 'unsaved';
+        // Không lưu được xuống máy: tải file ngay, đóng trang là mất
+        if (!commit(R.addEntry(report, { month, link, point, at: now().getTime() }))) { downloadBackup(); return 'unsaved'; }
+        backupDaily();
+        return 'saved';
       },
       remove: (month, at) => !(month in report.archived) && commit(R.removeEntry(report, { month, at })),
-      setTarget: (month, target) => !(month in report.archived) && commit(R.setTarget(report, { month, target })),
+      /** Target / số ngày làm của 1 tháng (chỉ tháng chưa nén). @param {{ target?: number, workingDays?: number }} plan */
+      setPlan: (month, plan) => !(month in report.archived) && commit(R.setPlan(report, { month, ...plan })),
       downloadHtml,
       closeFinishedMonths
     };

@@ -41,7 +41,7 @@ table{width:100%;border-collapse:collapse;margin-top:16px}td,th{padding:6px 8px;
    * @returns {{ fileName: string, html: string }}
    */
   function buildReportHtml({ month, data }) {
-    const { count, points, target, percent } = summarizeMonth(data);
+    const { count, points, target, percent, workingDays, daysWorked, kpiPerDay } = summarizeMonth(data);
     const [year, monthNumber] = month.split('-').map(Number);
     const days = dailyPoints(data, new Date(year, monthNumber, 0).getDate());
     const maxDay = Math.max(1, ...days);
@@ -49,7 +49,8 @@ table{width:100%;border-collapse:collapse;margin-top:16px}td,th{padding:6px 8px;
     const html = `<!DOCTYPE html><html lang="vi"><head><meta charset="utf-8"><title>Ticket report ${month}</title><style>${STYLE}</style></head><body>
 <h1>Ticket report ${pad(monthNumber)}/${year}</h1>
 <div class="cards"><div class="card"><b>${count}</b><span>ticket</span></div><div class="card"><b>${formatPoints(points)}</b><span>point</span></div>
-<div class="card"><b>${target ? formatPoints(target) : '—'}</b><span>target</span></div><div class="card"><b>${target ? percent + '%' : '—'}</b><span>đạt target</span></div></div>
+<div class="card"><b>${target ? formatPoints(target) : '—'}</b><span>target</span></div><div class="card"><b>${target ? percent + '%' : '—'}</b><span>đạt target</span></div>
+<div class="card"><b>${kpiPerDay || '—'}</b><span>KPI point / ngày</span></div><div class="card"><b>${daysWorked}${workingDays ? '/' + workingDays : ''}</b><span>ngày đã làm</span></div></div>
 <div class="bar"><i style="width:${Math.min(100, percent)}%"></i></div>
 <h2>Point theo ngày</h2>
 <div class="days">${days.map((value, day) => `<div style="height:${value / maxDay * 100}%" title="Ngày ${day + 1}: ${formatPoints(value)} point"></div>`).join('')}</div>

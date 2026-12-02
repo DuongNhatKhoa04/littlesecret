@@ -15,7 +15,9 @@
     const data = { [config.storageKey]: saved };
     const storage = { read: (key) => data[key] === undefined ? null : data[key], write: (key, value) => { if (writeOk) data[key] = JSON.parse(JSON.stringify(value)); return writeOk; } };
     const downloads = [];
-    const files = { download: (fileName, text, type) => downloads.push({ fileName, text, type }) };
+    // Không đọc File thật (headless giờ ảo đôi khi treo khi đọc Blob): file giả là { text }
+    const files = { download: (fileName, text, type) => downloads.push({ fileName, text, type }),
+      readJson: async (file) => { try { return JSON.parse(file.text); } catch (error) { return undefined; } } };
     let now = date;
     let tick = 0;
     const service = createTicketReportService({ config, storage, packer, files, now: () => new Date(now.getTime() + tick++) });
@@ -30,18 +32,21 @@
     assertEqual(service.add({ link: 'https://t/1', point: 1, allowDuplicate: true }), 'saved');
     const month = saved(rest).months['2026-12'];
     assertEqual([month.entries.length, month.entries[0].link, month.entries[0].point], [2, 'https://t/1', 1.5]);
-    assertEqual(R.summarizeMonth({ ...month, target: 5 }), { count: 2, points: 2.5, target: 5, percent: 50 });
+    const summary = R.summarizeMonth({ ...month, target: 5 });
+    assertEqual([summary.count, summary.points, summary.target, summary.percent, summary.missing], [2, 2.5, 5, 50, 2.5]);
   });
 
   test('report: target lưu riêng từng tháng; xóa 1 dòng theo giờ ghi; không lưu được => unsaved', async () => {
     const { service, ...rest } = setup(null);
     service.add({ link: 'a', point: 1 });
     service.add({ link: 'b', point: 2 });
-    service.setTarget('2026-12', 120);
-    service.setTarget('2026-11', 100);
+    service.setPlan('2026-12', { target: 120 });
+    service.setPlan('2026-12', { workingDays: 22 });
+    service.setPlan('2026-11', { target: 100 });
     const { data } = await service.readMonth('2026-12');
     service.remove('2026-12', data.entries[0].at);
     const months = saved(rest).months;
+    assertEqual(months['2026-12'].workingDays, 22);
     assertEqual([months['2026-12'].target, months['2026-11'].target, months['2026-12'].entries.map(e => e.link)], [120, 100, ['b']]);
     assertEqual(setup(null, { writeOk: false }).service.add({ link: 'x', point: 1 }), 'unsaved');
   });
@@ -68,8 +73,8 @@
 
   test('report: dữ liệu hỏng / lạ bị bỏ; bản nén hỏng => readMonth null', async () => {
     const clean = R.sanitizeReport({ months: { '2026-12': { target: -1, entries: [{ link: 'x', point: 1, at: 1 }, { link: '', point: 1, at: 2 }, { link: 'y', point: 'a', at: 3 }] }, hack: {} }, archived: { '2026-01': 'bad', '2026-02': 5 } });
-    assertEqual(clean, { months: { '2026-12': { target: 0, entries: [{ link: 'x', point: 1, at: 1 }], exported: false } }, archived: { '2026-01': 'bad' } });
-    assertEqual([R.sanitizeReport(null), R.sanitizeReport('x')], [{ months: {}, archived: {} }, { months: {}, archived: {} }]);
+    assertEqual(clean, { months: { '2026-12': { target: 0, workingDays: 0, entries: [{ link: 'x', point: 1, at: 1 }], exported: false } }, archived: { '2026-01': 'bad' }, backupDay: '' });
+    assertEqual([R.sanitizeReport(null), R.sanitizeReport('x')], [{ months: {}, archived: {}, backupDay: '' }, { months: {}, archived: {}, backupDay: '' }]);
     assertEqual(await setup(clean).service.readMonth('2026-01'), null);
     assertEqual([R.shiftMonth('2026-01', -1), R.shiftMonth('2026-12', 1), R.monthsToArchive({ months: { '2026-09': 0, '2026-10': 0 } }, { current: '2026-12', keepMonths: 3 })],
       ['2025-12', '2027-01', ['2026-09']]);
@@ -84,5 +89,54 @@
     assert(html.includes('<a href="https://t/1?a=1&amp;b=&lt;x&gt;"'), 'link http phải là <a> đã escape');
     assert(!html.includes('href="javascript:'), 'không tạo link javascript:');
     assert(html.includes('<b>2</b><span>point</span>') && html.includes('50%') && html.includes('02/12 08:05'), 'tổng point, % target, ngày giờ');
+  });
+
+  test('report: ticket đầu tiên mỗi ngày tự tải 1 file JSON toàn bộ report; ngày mới thì tải tiếp; không lưu được => tải ngay', () => {
+    const result = setup(null);
+    result.service.add({ link: 'a', point: 1 });
+    result.service.add({ link: 'b', point: 2 });
+    assertEqual(result.downloads.map(file => file.fileName), ['ticket-report-2026-12-15.json']);
+    assertEqual(saved(result).backupDay, '2026-12-15');
+    result.setNow(new Date(2026, 11, 16, 8));
+    result.service.add({ link: 'c', point: 1 });
+    const file = JSON.parse(result.downloads[1].text);
+    assertEqual([result.downloads.length, result.downloads[1].fileName, file.format, file.report.months['2026-12'].entries.map(entry => entry.link)],
+      [2, 'ticket-report-2026-12-16.json', 'ticket-writer-report', ['a', 'b', 'c']]);
+    const full = setup(null, { writeOk: false });
+    assertEqual([full.service.add({ link: 'x', point: 1 }), full.service.add({ link: 'y', point: 1 }), full.downloads.length], ['unsaved', 'unsaved', 2]);
+  });
+
+  test('report: nhập file sao lưu gộp vào máy, không xóa gì; trùng dòng không thêm 2 lần; file lạ => null', async () => {
+    const source = setup(null);
+    source.service.add({ link: 'a', point: 1 });
+    source.service.add({ link: 'b', point: 2 });
+    source.service.setPlan('2026-12', { target: 100, workingDays: 20 });
+    source.setNow(new Date(2026, 11, 16, 8));
+    source.service.add({ link: 'c', point: 1 });   // file ngày 16 có a, b, c + target
+    const backup = { text: source.downloads[1].text };
+
+    const lost = setup(null, { date: new Date(2026, 11, 17, 9) });   // máy bị xóa dữ liệu, đã ghi lại 1 ticket mới
+    lost.service.add({ link: 'd', point: 3 });
+    assertEqual(await lost.service.importFile(backup), { added: 3, saved: true });
+    assertEqual(await lost.service.importFile(backup), { added: 0, saved: true });
+    const month = saved(lost).months['2026-12'];
+    assertEqual([month.entries.map(entry => entry.link), month.target, month.workingDays], [['a', 'b', 'c', 'd'], 100, 20]);
+    assertEqual([await lost.service.importFile({ text: '{"format":"ticket-writer-backup"}' }), await lost.service.importFile({ text: 'hỏng' })], [null, null]);
+    const kept = TW.domain.ticketReportFile.mergeReports(
+      { months: { '2026-12': { target: 50, entries: [], exported: false } }, archived: { '2026-01': 'mine' }, backupDay: '' },
+      { months: { '2026-12': { target: 80, entries: [], exported: false } }, archived: { '2026-01': 'theirs', '2026-02': 'new' }, backupDay: '' }).report;
+    assertEqual([kept.months['2026-12'].target, kept.archived], [50, { '2026-01': 'mine', '2026-02': 'new' }]);
+  });
+
+  test('report KPI: KPI / ngày = target / số ngày làm làm tròn lên; ngày đã làm = số ngày có ticket; còn thiếu chia đều ngày còn lại', () => {
+    const at = (day, hour = 9) => new Date(2026, 11, day, hour).getTime();
+    const entries = [{ link: 'a', point: 5, at: at(1) }, { link: 'b', point: 5, at: at(1, 15) }, { link: 'c', point: 2, at: at(2) }];
+    const kpi = R.summarizeMonth({ target: 250, workingDays: 22, entries, exported: false });
+    assertEqual([kpi.kpiPerDay, kpi.points, kpi.missing, kpi.daysWorked, kpi.daysLeft, kpi.needPerDay], [12, 12, 238, 2, 20, 12]);
+    const unset = R.summarizeMonth({ target: 250, workingDays: 0, entries, exported: false });
+    assertEqual([unset.kpiPerDay, unset.needPerDay], [0, 0]);
+    const done = R.summarizeMonth({ target: 10, workingDays: 2, entries, exported: false });
+    assertEqual([done.missing, done.needPerDay, done.daysLeft], [0, 0, 0]);
+    assertEqual(R.setPlan(R.sanitizeReport(null), { month: '2026-12', workingDays: 21.7 }).months['2026-12'], { target: 0, workingDays: 21, entries: [], exported: false });
   });
 })(window.TW);
