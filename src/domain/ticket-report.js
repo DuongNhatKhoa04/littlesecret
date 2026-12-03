@@ -6,6 +6,7 @@
   const MAX_LINK_LENGTH = 500;
   const MAX_NOTE_LENGTH = 3000;
   const MAX_TITLE_LENGTH = 300;
+  const MS_PER_MINUTE = 60000;
 
   /** @typedef {{ link: string, point: number, at: number, title?: string, note?: string }} ReportEntry
    *  title: tên hiện thay link (tiêu đề trang, vd `Ticket 354773: LUXURY NAILS`) · note: ghi chú. Chỉ có khi không trống */
@@ -17,6 +18,18 @@
   const pad = (value) => String(value).padStart(2, '0');
   /** @param {Date} date @returns {string} dạng 2026-12 theo giờ máy */
   const monthKey = (date) => `${date.getFullYear()}-${pad(date.getMonth() + 1)}`;
+
+  /**
+   * Ngày giờ theo múi cố định (giờ VN = +420 phút) dù máy để múi nào: trả Date có getDate / getHours… = giờ của múi đó.
+   * offsetMinutes không phải số => giờ máy (như cũ).
+   * @param {number} ms @param {number} [offsetMinutes] @returns {Date}
+   */
+  function wallDate(ms, offsetMinutes) {
+    if (typeof offsetMinutes !== 'number') return new Date(ms);
+    const shifted = new Date(ms + offsetMinutes * MS_PER_MINUTE);
+    return new Date(shifted.getUTCFullYear(), shifted.getUTCMonth(), shifted.getUTCDate(), shifted.getUTCHours(), shifted.getUTCMinutes(), shifted.getUTCSeconds());
+  }
+  const dayKeyOf = (ms, zone) => { const date = wallDate(ms, zone); return `${monthKey(date)}-${pad(date.getDate())}`; };
 
   function shiftMonth(key, delta) {
     const [year, month] = key.split('-').map(Number);
@@ -79,11 +92,12 @@
    * kpiPerDay = target / số ngày làm, làm tròn LÊN như file Excel (250 / 22 = 11.36 → 12). Ngày đã làm = số ngày có ghi ticket.
    * needPerDay = point còn thiếu chia đều cho số ngày làm còn lại (làm tròn lên). Chưa nhập target / số ngày làm => 0.
    * @param {ReportMonth} data
+   * @param {number} [zone]   múi giờ (phút so với UTC) để biết ticket thuộc ngày nào, xem wallDate
    */
-  function summarizeMonth(data) {
+  function summarizeMonth(data, zone) {
     const { target, workingDays } = data;
     const points = data.entries.reduce((sum, entry) => sum + entry.point, 0);
-    const daysWorked = new Set(data.entries.map(entry => new Date(entry.at).getDate())).size;
+    const daysWorked = new Set(data.entries.map(entry => dayKeyOf(entry.at, zone))).size;
     const missing = Math.max(0, target - points);
     const daysLeft = Math.max(0, workingDays - daysWorked);
     return {
@@ -101,16 +115,16 @@
    * (làm tròn lên): ghi ticket trong ngày không làm mục tiêu nhảy (khác needPerDay của tháng). Chưa có target / số ngày làm => goal 0.
    * @param {ReportMonth} data
    * @param {Date} day   ngày cần xem (bên gọi truyền vào: domain không tự lấy giờ)
+   * @param {number} [zone]   múi giờ (phút so với UTC), xem wallDate
    * @returns {{ count: number, points: number, goal: number, missing: number, percent: number }}
    */
-  function summarizeDay(data, day) {
-    const start = new Date(day.getFullYear(), day.getMonth(), day.getDate()).getTime();
-    const end = new Date(day.getFullYear(), day.getMonth(), day.getDate() + 1).getTime();
-    const today = data.entries.filter(entry => entry.at >= start && entry.at < end);
-    const before = data.entries.filter(entry => entry.at < start);
+  function summarizeDay(data, day, zone) {
+    const key = dayKeyOf(day.getTime(), zone);
+    const today = data.entries.filter(entry => dayKeyOf(entry.at, zone) === key);
+    const before = data.entries.filter(entry => dayKeyOf(entry.at, zone) < key);
     const points = roundPoints(today.reduce((sum, entry) => sum + entry.point, 0));
     const pointsBefore = before.reduce((sum, entry) => sum + entry.point, 0);
-    const daysLeft = Math.max(1, data.workingDays - new Set(before.map(entry => new Date(entry.at).getDate())).size);
+    const daysLeft = Math.max(1, data.workingDays - new Set(before.map(entry => dayKeyOf(entry.at, zone))).size);
     const goal = data.target && data.workingDays ? Math.ceil(Math.max(0, data.target - pointsBefore) / daysLeft) : 0;
     return { count: today.length, points, goal, missing: roundPoints(Math.max(0, goal - points)), percent: goal ? Math.round(points / goal * 100) : 0 };
   }
@@ -136,7 +150,7 @@
   const listMonths = (report, current) => [...new Set([current, ...Object.keys(report.months), ...Object.keys(report.archived)])].sort().reverse();
 
   TW.domain.ticketReport = {
-    monthKey, shiftMonth, sanitizeReport, sanitizeMonth, emptyMonth, addEntry, removeEntry, setPlan, markExported, hasLink,
+    monthKey, wallDate, shiftMonth, sanitizeReport, sanitizeMonth, emptyMonth, addEntry, removeEntry, setPlan, markExported, hasLink,
     summarizeMonth, summarizeDay, monthsToArchive, unexportedPastMonths, archiveMonth, listMonths
   };
 })(window.TW);

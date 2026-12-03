@@ -3,7 +3,7 @@
   'use strict';
 
   const { $, el, button, flash } = TW.ui.dom;
-  const { summarizeMonth, summarizeDay } = TW.domain.ticketReport;
+  const { summarizeMonth, summarizeDay, wallDate } = TW.domain.ticketReport;
   const { formatPoints, isSafeLink } = TW.domain.ticketReportHtml;
 
   const pad = (value) => String(value).padStart(2, '0');
@@ -67,7 +67,7 @@
     }
 
     function entryRow(month, entry, editable) {
-      const at = new Date(entry.at);
+      const at = wallDate(entry.at, reportService.zone);
       const row = el('div', 'report-row');
       const anchor = el('a', '', entry.title || entry.link);
       if (isSafeLink(entry.link)) Object.assign(anchor, { href: entry.link, target: '_blank', rel: 'noopener noreferrer', title: entry.link });
@@ -94,8 +94,8 @@
       const bar = $('#reportTodayProgress');
       line.hidden = bar.hidden = !visible;
       if (!visible) return;
-      const now = new Date();
-      const day = summarizeDay(data, now);
+      const now = reportService.wallNow();
+      const day = summarizeDay(data, new Date(), reportService.zone);
       const head = `Hôm nay ${pad(now.getDate())}/${pad(now.getMonth() + 1)}: ${day.count} ticket · `;
       if (!day.goal) {
         line.textContent = head + `${formatPoints(day.points)} point (nhập Target tháng + Số ngày làm để có mục tiêu ngày)`;
@@ -119,7 +119,7 @@
       if (month !== shownMonth) return;   // đã đổi tháng trong lúc giải nén
       const list = $('#reportList');
       if (!result) { list.replaceChildren(el('p', 'empty', MESSAGES.badArchive)); return; }
-      const summary = summarizeMonth(result.data);
+      const summary = summarizeMonth(result.data, reportService.zone);
       const { count, points: total, target: goal, percent } = summary;
       if (document.activeElement !== target) target.value = goal || '';
       if (document.activeElement !== workingDays) workingDays.value = summary.workingDays || '';

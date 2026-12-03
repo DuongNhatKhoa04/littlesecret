@@ -9,11 +9,13 @@
   const HTML_TYPE = 'text/html';
 
   /**
-   * @param {{ config: { storageKey: string, keepMonths: number }, storage: KeyValueStore, packer: TextPacker, files: FileAdapter, now?: () => Date }} deps
+   * @param {{ config: { storageKey: string, keepMonths: number, utcOffsetMinutes?: number }, storage: KeyValueStore, packer: TextPacker, files: FileAdapter, now?: () => Date }} deps
    */
   function createTicketReportService({ config, storage, packer, files, now = () => new Date() }) {
     let report = R.sanitizeReport(storage.read(config.storageKey));
-    const current = () => R.monthKey(now());
+    const zone = config.utcOffsetMinutes;   // ngày / tháng tính theo múi này (giờ VN), không theo múi giờ của máy
+    const wallNow = () => R.wallDate(now().getTime(), zone);
+    const current = () => R.monthKey(wallNow());
 
     /** false = không lưu được (localStorage đầy / bị chặn): dữ liệu vẫn còn trong phiên này. */
     function commit(next) {
@@ -33,7 +35,7 @@
     async function downloadHtml(month) {
       const result = await readMonth(month);
       if (!result) return false;
-      const { fileName, html } = buildReportHtml({ month, data: result.data });
+      const { fileName, html } = buildReportHtml({ month, data: result.data, zone });
       files.download(fileName, html, HTML_TYPE);
       return true;
     }
@@ -57,12 +59,12 @@
      * mở app có thể đã tự tải file HTML cuối tháng, Chrome chặn trang tự tải file thứ 2.
      */
     function downloadBackup() {
-      const { fileName, text } = F.createReportFile({ report, savedAt: now() });
+      const { fileName, text } = F.createReportFile({ report, savedAt: now(), zone });
       files.download(fileName, text);
     }
 
     function backupDaily() {
-      const today = F.dayKey(now());
+      const today = F.dayKey(wallNow());
       if (report.backupDay === today) return;
       downloadBackup();
       commit({ ...report, backupDay: today });
@@ -78,6 +80,9 @@
 
     return {
       current,
+      zone,
+      /** Bây giờ theo múi của report (Date có getDate… = giờ VN). */
+      wallNow,
       importFile,
       /** Nút Sao lưu ngay (vd cuối ca): tải file JSON đủ mọi ticket tới giờ. Không đổi lịch tự tải ticket đầu ngày. */
       backupNow: downloadBackup,

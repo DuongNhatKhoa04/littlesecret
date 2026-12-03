@@ -10,6 +10,7 @@
     report: {
       storageKey: 'ticketWriter.report.v1',   // KHÔNG ĐỔI: đổi là mất số liệu đã ghi
       points: [0.5, 1, 1.5, 2, 2.5, 3, 3.5, 4, 5],   // nút point (giống thang trong Ticket Report.xlsx), thứ tự = Alt+1…Alt+9
+      utcOffsetMinutes: 420,                  // ngày / tháng / giờ trong report theo giờ VN (UTC+7) dù máy để múi giờ Mỹ. Bỏ dòng này = theo giờ máy
       keepMonths: 3,                          // giữ nguyên 3 tháng gần nhất (kể cả tháng này); cũ hơn thì nén gzip, vẫn giữ mãi
       openKey: 'h'                            // Alt+H mở hộp Ticket report
     },

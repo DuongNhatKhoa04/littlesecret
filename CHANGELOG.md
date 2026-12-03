@@ -2,6 +2,10 @@
 
 Mỗi lần tăng `version` trong `config/app.js` thì thêm 1 dòng ở đầu ngày tương ứng: version · đổi gì (người dùng thấy gì) · mục REQUIREMENTS liên quan. Bản cũ hơn 2026-11-12 chưa ghi version, tóm tắt theo commit.
 
+## 2026-12-03
+
+- `v2026-12-03.1` · Ticket report (bản cá nhân): ngày giờ tính theo **giờ VN** dù máy để múi giờ Mỹ (`utcOffsetMinutes` trong `config/personal.js`): ticket ghi / nhập từ file lúc 09:00 sáng 01/12 giờ VN không còn hiện thành 30/11 20:00; dòng Hôm nay, KPI, tháng hiện tại, file HTML và tên file sao lưu cũng theo giờ VN. §25.1
+
 ## 2026-12-02
 
 - `v2026-12-02.9` · Ticket report (bản cá nhân): dòng **Hôm nay** + thanh tiến độ riêng: số ticket / point hôm nay so với mục tiêu ngày (còn thiếu tới hết hôm trước ÷ ngày làm còn lại kể cả hôm nay, không nhảy khi ghi thêm). §25.1
