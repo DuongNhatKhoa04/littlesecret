@@ -4,7 +4,8 @@ Mỗi lần tăng `version` trong `config/app.js` thì thêm 1 dòng ở đầu 
 
 ## 2026-12-03
 
-- `v2026-12-03.1` · Ticket report (bản cá nhân): ngày giờ tính theo **giờ VN** dù máy để múi giờ Mỹ (`utcOffsetMinutes` trong `config/personal.js`): ticket ghi / nhập từ file lúc 09:00 sáng 01/12 giờ VN không còn hiện thành 30/11 20:00; dòng Hôm nay, KPI, tháng hiện tại, file HTML và tên file sao lưu cũng theo giờ VN. §25.1
+- `v2026-12-03.2` · Ticket report (bản cá nhân): bỏ thay đổi của `v2026-12-03.1`, ngày giờ tính lại theo **giờ máy (giờ Texas)**: ca 20:00 → 04:00 giờ VN = 07:00 → 15:00 Texas, nằm trọn 1 ngày Texas. §25.1
+- `v2026-12-03.1` · Ticket report (bản cá nhân): tính ngày giờ theo giờ VN dù máy để múi giờ Mỹ (đã bỏ ở `v2026-12-03.2`). §25.1
 
 ## 2026-12-02
 

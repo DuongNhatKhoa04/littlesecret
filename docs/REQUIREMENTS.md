@@ -787,7 +787,7 @@ Chỉ có ở **bản cá nhân**: `index.html` trong repo và `release/ticket-w
 
 ### 25.1 Ticket report
 
-- **Múi giờ**: ngày / tháng / giờ của report (giờ ghi từng dòng, ticket thuộc ngày nào / tháng nào, dòng Hôm nay, KPI ngày đã làm, file HTML, tên file sao lưu) tính theo **giờ VN** (`utcOffsetMinutes: 420` trong `config/personal.js`), không theo múi giờ của máy: máy để giờ Texas (UTC-6) thì ticket 09:00 sáng 01/12 giờ VN vẫn hiện `01/12 09:00`, không thành `30/11 20:00`. Bỏ trường đó = theo giờ máy.
+- **Múi giờ**: ngày / tháng / giờ của report theo **giờ máy** (máy support để giờ Texas). Ca làm 20:00 → 04:00 giờ VN = 07:00 → 15:00 Texas nên cả ca nằm trong 1 ngày; **không** đổi sang giờ VN (ca sẽ bị cắt làm 2 ngày lúc 00:00 VN).
 - **Hôm nay** (chỉ khi xem tháng hiện tại): dòng `Hôm nay 02/12: <số> ticket · <point> / <mục tiêu> point (<%>) · còn <x> point` + thanh tiến độ riêng; đạt thì `đạt mục tiêu ngày ✓` (chữ xanh). Mục tiêu ngày = point còn thiếu **tính đến hết hôm trước** ÷ số ngày làm còn lại **kể cả hôm nay**, làm tròn lên: ghi thêm ticket trong ngày không làm mục tiêu đổi. Chưa nhập Target + Số ngày làm thì chỉ hiện số ticket / point hôm nay.
 - Nút **Report** ở header hoặc `Alt+H` (chạy cả khi đang gõ, cả khi hộp khác đang mở) → hộp **Ticket report**, con trỏ ở ô link, đang xem tháng hiện tại.
 - Dán link → bấm 1 nút point (`config/personal.js` → `report.points`, hiện `0.5 1 1.5 2 2.5 3 3.5 4 5`) hoặc `Alt+1…9` (point thứ 1…9) = **lưu luôn** vào tháng hiện tại (theo giờ máy) kèm giờ ghi; ô link xóa trống, con trỏ ở lại ô link để dán tiếp. Trong hộp, `Alt+1…4` không chạy Copy của trang.

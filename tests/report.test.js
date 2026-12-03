@@ -155,24 +155,6 @@
     assertEqual(R.summarizeDay({ target: 0, workingDays: 0, entries: before, exported: false }, new Date(2026, 11, 2, 23)), { count: 1, points: 8, goal: 0, missing: 0, percent: 0 });
   });
 
-  test('report múi giờ: ngày / tháng / giờ theo giờ VN (utcOffsetMinutes 420) dù máy để múi giờ nào', () => {
-    const VN = 420;
-    const at = Date.UTC(2026, 10, 30, 17, 0);   // 01/12 00:00 giờ VN = 30/11 11:00 giờ Texas
-    const when = R.wallDate(at, VN);
-    assertEqual([R.monthKey(when), when.getDate(), when.getHours()], ['2026-12', 1, 0]);
-    assertEqual(R.wallDate(at).getTime(), at);   // không có múi => giờ máy như cũ
-    const plan = { target: 190, workingDays: 25, exported: false };
-    const entries = [{ link: 'a', point: 10, at: Date.UTC(2026, 11, 1, 2) }, { link: 'b', point: 2, at: Date.UTC(2026, 11, 1, 16, 59) },
-      { link: 'c', point: 1, at: Date.UTC(2026, 11, 1, 17, 0) }];   // a, b: 01/12 (09:00, 23:59 VN) · c: 02/12 00:00 VN
-    assertEqual(R.summarizeMonth({ ...plan, entries }, VN).daysWorked, 2);
-    const today = R.summarizeDay({ ...plan, entries }, new Date(Date.UTC(2026, 11, 2, 3)), VN);
-    assertEqual([today.count, today.points, today.goal], [1, 1, 8]);   // (190 - 12) / 24 = 7.4 → 8
-    const { html } = buildReportHtml({ month: '2026-12', data: { ...plan, entries }, zone: VN });
-    assert(html.includes('<td>01/12 09:00</td>') && html.includes('<td>02/12 00:00</td>'), 'HTML in giờ VN');
-    const file = TW.domain.ticketReportFile.createReportFile({ report: R.sanitizeReport(null), savedAt: new Date(Date.UTC(2026, 11, 1, 18)), zone: VN });
-    assertEqual(file.fileName, 'ticket-report-2026-12-02.json');
-  });
-
   test('report note: tùy chọn, lưu cùng dòng (trim, tối đa 3000 ký tự); trống thì không có trường note; vào file HTML đã escape', () => {
     const result = setup(null);
     result.service.add({ link: 'a', point: 1, note: '  Overtake $42\n- check bank  ' });

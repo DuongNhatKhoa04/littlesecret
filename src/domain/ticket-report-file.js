@@ -2,7 +2,7 @@
 (function (TW) {
   'use strict';
 
-  const { sanitizeReport, sanitizeMonth, wallDate } = TW.domain.ticketReport;
+  const { sanitizeReport, sanitizeMonth } = TW.domain.ticketReport;
 
   const FORMAT = 'ticket-writer-report';
   const FORMAT_VERSION = 1;
@@ -11,11 +11,11 @@
   /** @param {Date} date @returns {string} dạng 2026-12-02 theo giờ máy */
   const dayKey = (date) => `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`;
 
-  /** @param {{ report: Report, savedAt: Date, zone?: number }} input  zone: tên file theo ngày của múi này  @returns {{ fileName: string, text: string }} */
-  function createReportFile({ report, savedAt, zone }) {
+  /** @param {{ report: Report, savedAt: Date }} input  @returns {{ fileName: string, text: string }} */
+  function createReportFile({ report, savedAt }) {
     const { months, archived } = report;
     const text = JSON.stringify({ format: FORMAT, version: FORMAT_VERSION, savedAt: savedAt.getTime(), report: { months, archived } }, null, 1);
-    return { fileName: `ticket-report-${dayKey(wallDate(savedAt.getTime(), zone))}.json`, text };
+    return { fileName: `ticket-report-${dayKey(savedAt)}.json`, text };
   }
 
   /** Không phải file report của Ticket Writer => null. @returns {Report | null} */
