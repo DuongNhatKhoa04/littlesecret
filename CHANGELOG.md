@@ -2,6 +2,10 @@
 
 Mỗi lần tăng `version` trong `config/app.js` thì thêm 1 dòng ở đầu ngày tương ứng: version · đổi gì (người dùng thấy gì) · mục REQUIREMENTS liên quan. Bản cũ hơn 2026-11-12 chưa ghi version, tóm tắt theo commit.
 
+## 2026-12-05
+
+- `v2026-12-05.1` · **Tính point từ file CSV**: case `Completed by 2 staffs #2` tính **point Type × 0.6** (KPI mới: người resolve được 0.6), mục riêng **Case chia điểm** (Point Type / Hệ số / Point tính). Outcome lạ chưa có quy tắc vẫn liệt kê ở Case tính điểm khác. Hệ số ở `ticketPoints.outcomeShares` (`config/app.js`). §26
+
 ## 2026-12-03
 
 - `v2026-12-03.2` · Ticket report (bản cá nhân): bỏ thay đổi của `v2026-12-03.1`, ngày giờ tính lại theo **giờ máy (giờ Texas)**: ca 20:00 → 04:00 giờ VN = 07:00 → 15:00 Texas, nằm trọn 1 ngày Texas. §25.1

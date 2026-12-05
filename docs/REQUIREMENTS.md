@@ -819,8 +819,9 @@ Có ở **cả bản team và bản cá nhân**. Menu `Khác` → **Tính point 
 - Hiện cho tháng đang chọn:
   - **Tổng point ước tính** · số ticket · tháng.
   - **Theo mức point**: mỗi mức (0.5, 1, 1.5…) bao nhiêu ticket, tổng.
-  - **Case tính điểm khác (Outcome)**: ticket có Outcome khác `Completed` (`ticketPoints.normalOutcome`), vd `Completed by 2 staffs #2`. Vẫn **cộng point theo Type vào tổng** (nên tổng chỉ là ước tính), và ghi riêng: số case, tổng point của nhóm, tổng nếu bỏ hẳn nhóm này; bảng ID / Tên / Type / Point / Outcome để tự đối chiếu với điểm thật.
+  - **Case chia điểm (Outcome)**: Outcome khớp quy tắc trong `ticketPoints.outcomeShares` (chữ `match` nằm trong Outcome, không phân biệt hoa thường) thì point = point Type × `share`. Hiện có: `2 staffs` (vd `Completed by 2 staffs #2`) → **× 0.6** cho người resolve (KPI mới). Ghi: số case, tổng point Type → tổng point tính; bảng ID / Tên / Type / Point Type / Hệ số / Point tính / Outcome. Theo mức point dùng point đã nhân (vd 1.5 × 0.6 → mức 0.9); Theo Type: cột Point là point Type, Tổng là point đã nhân.
+  - **Case tính điểm khác (Outcome)**: ticket có Outcome khác `Completed` (`ticketPoints.normalOutcome`) mà **không khớp quy tắc chia điểm nào**. Vẫn **cộng point theo Type vào tổng** (nên tổng chỉ là ước tính), và ghi riêng: số case, tổng point của nhóm, tổng nếu bỏ hẳn nhóm này; bảng ID / Tên / Type / Point / Outcome để tự đối chiếu với điểm thật.
   - **Theo Type**: mỗi Type bao nhiêu ticket, tổng (nhiều point nhất trước).
 - File không đủ cột → `File không có đủ cột …`; không có ticket → `File không có ticket nào.`; đọc không được → `Không đọc được file`. Báo lỗi thì xóa kết quả cũ.
 - **Không lưu gì**: file có tên tiệm / MID của merchant; chỉ đọc và tính trên máy, đóng hộp / F5 là mất, không gửi đi đâu (SECURITY.md).
-- Ví dụ file 11/2026 (279 ticket): 219.5 point; 17 case `Completed by 2 staffs #2` = 23 point (bỏ nhóm này: 196.5); 1 ticket `Tech - Request` không có point.
+- Ví dụ file 11/2026 (279 ticket), trước khi có hệ số 0.6: 219.5 point; 17 case `Completed by 2 staffs #2` = 23 point Type (bỏ nhóm này: 196.5); 1 ticket `Tech - Request` không có point. Với hệ số 0.6: 17 case tính 13.8 point → tổng 210.3.

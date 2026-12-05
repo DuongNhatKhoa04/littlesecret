@@ -1,5 +1,5 @@
 // src/ui/points-dialog.js — Hộp "Point cuối tháng (ước tính)" (menu Khác → Tính point từ file CSV): chọn / kéo thả file CSV,
-// xem tổng point ước tính theo tháng, theo mức point, theo Type, các case Outcome khác (tính điểm riêng) và ticket không có point.
+// xem tổng point ước tính theo tháng, theo mức point, theo Type, case chia điểm theo Outcome, case Outcome khác chưa có quy tắc, ticket không có point.
 (function (TW) {
   'use strict';
 
@@ -40,7 +40,14 @@
     return node;
   }
 
-  /** Case Outcome khác (vd Completed by 2 staffs #2): đã cộng vào tổng nhưng điểm thật tính khác => tách riêng để đối chiếu. */
+  /** Case chia điểm theo Outcome (vd Completed by 2 staffs #2 => × 0.6): tổng đã tính theo hệ số, liệt kê để đối chiếu. */
+  function sharedSection(shared) {
+    const note = el('p', 'status', `${shared.count} case · point Type ${formatPoint(shared.typeTotal)} → tính ${formatPoint(shared.total)} point (đã cộng vào tổng).`);
+    const rows = shared.items.map(ticket => [ticket.id, ticket.name, ticket.type, formatPoint(ticket.typePoint), '× ' + formatPoint(ticket.share), formatPoint(ticket.point), ticket.outcome]);
+    return section('Case chia điểm (Outcome)', note, table(['ID', 'Tên', 'Type', 'Point Type', 'Hệ số', 'Point tính', 'Outcome'], rows));
+  }
+
+  /** Case Outcome khác chưa có quy tắc chia điểm: đã cộng đủ point Type vào tổng nhưng điểm thật có thể khác => tách riêng để đối chiếu. */
   function specialSection(special) {
     const note = el('p', 'status', `${special.count} case · ${formatPoint(special.total)} point (đã cộng vào tổng). ` +
       `Bỏ hẳn nhóm này: ${formatPoint(special.withoutTotal)} point. Điểm thật của các case này xem ở Outcome.`);
@@ -53,6 +60,7 @@
     result.textContent = '';
     result.append(headline(summary),
       section('Theo mức point', table(['Point', 'Số ticket', 'Tổng'], summary.byPoint.map(row => [formatPoint(row.point), row.count, formatPoint(row.total)]))));
+    if (summary.shared.count) result.append(sharedSection(summary.shared));
     if (summary.special.count) result.append(specialSection(summary.special));
     if (summary.noPoint.length) {
       result.append(section('Không có point ở Type (không tính)', table(['ID', 'Tên', 'Type'], summary.noPoint.map(ticket => [ticket.id, ticket.name, ticket.type]))));

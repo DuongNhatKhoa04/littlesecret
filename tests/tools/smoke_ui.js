@@ -87,20 +87,22 @@
       localStorage.getItem('ticketWriter.palette.v1') === '"pink"', [paletteOf(), bg(), localStorage.getItem('ticketWriter.palette.v1')]);
     $('#paletteSeg [data-palette="castorice"]').click();
     check('chọn lại Tím => bỏ data-palette, nền như cũ', paletteOf().join('|') === 'default|Tím|Tím' && bg() === defaultBg, [paletteOf(), bg()]);
-    // Tính point từ file CSV: file giả 2 dòng tiêu đề + 3 ticket (1 case Completed by 2 staffs #2)
+    // Tính point từ file CSV: file giả 2 dòng tiêu đề + 4 ticket (1 case Completed by 2 staffs #2 => × 0.6, 1 Outcome lạ)
     $('#pointsOpen').click();
-    const pointsCsv = 'Tickets\n"Records exported: 3"\n\nStatus,ID,Name,Outcome,Type,"Resolved At"\n' +
+    const pointsCsv = 'Tickets\n"Records exported: 4"\n\nStatus,ID,Name,Outcome,Type,"Resolved At"\n' +
       'Resolved,1,"A, B",Completed,"TECH - ABC Support #0.5","11/6/2026 10:42 AM"\n' +
       'Resolved,2,C,"Completed by 2 staffs #2","Tech - Terminal Issue #1","11/7/2026 9:00 AM"\n' +
-      'Resolved,3,D,Completed,"Tech - POS / HARDWARE Issue #3","11/8/2026 9:00 AM"\n';
+      'Resolved,3,D,Completed,"Tech - POS / HARDWARE Issue #3","11/8/2026 9:00 AM"\n' +
+      'Resolved,4,E,Transferred,"Tech - Other #1","11/9/2026 9:00 AM"\n';
     const pointsFiles = new DataTransfer();
     pointsFiles.items.add(new File([pointsCsv], 'Tickets.csv', { type: 'text/csv' }));
     $('#pointsFile').files = pointsFiles.files;
     $('#pointsFile').dispatchEvent(new Event('change'));
     await until(() => !!$('.points-total'), 3000);
-    check('Tính point từ file CSV (menu Khác): tổng ước tính + tách case Outcome khác', $('#pointsDlg').open &&
-      $('.points-total').textContent.startsWith('4.5 point · 3 ticket · tháng 11/2026') &&
-      $$('.points-section p').some(node => node.textContent.startsWith('1 case · 1 point') && node.textContent.includes('Bỏ hẳn nhóm này: 3.5 point')),
+    check('Tính point từ file CSV (menu Khác): 2 staffs × 0.6, Outcome lạ tách riêng', $('#pointsDlg').open &&
+      $('.points-total').textContent.startsWith('5.1 point · 4 ticket · tháng 11/2026') &&
+      $$('.points-section p').some(node => node.textContent === '1 case · point Type 1 → tính 0.6 point (đã cộng vào tổng).') &&
+      $$('.points-section p').some(node => node.textContent.startsWith('1 case · 1 point') && node.textContent.includes('Bỏ hẳn nhóm này: 4.1 point')),
       [$('.points-total') && $('.points-total').textContent]);
     $('#pointsClose').click();
     type($('#f_summary'), 'mất kết nối');
