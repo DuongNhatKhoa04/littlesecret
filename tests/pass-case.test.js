@@ -10,7 +10,7 @@
 
   const VALUES = {
     ticket: ' 12345 ', lead: 'https://crm/lead/9', shop: ' ARIA NAIL BAR ', zip: '75001', mid: '8800123',
-    phone: '(555) 123-4567', contact: 'Mr. Vương', role: 'Owner', issue: 'Terminal mất kết nối', note: ''
+    phone: '(555) 123-4567', contact: 'Mr. Vương', role: 'Owner', issue: 'Terminal mất kết nối'
   };
   const passCase = (team, values = VALUES, extra = {}) => D.passCase.sanitizePassCase({ team, values, ...extra }, config);
   /** Thời điểm hh:mm giờ VN (UTC+7). */
@@ -18,7 +18,7 @@
   const buildAt = (now, ...args) => D.passCaseMessage.buildPassCaseMessage({ passCase: passCase(...args), config, now });
   const build = (...args) => buildAt(vn(10), ...args);
   const missing = (...args) => D.passCaseMessage.missingPassCaseFields({ passCase: passCase(...args), config });
-  const SALES_END = '\nMany thanks team!\n@daisy_sale_leader @Kyo_SaleAdmin @Stella_SalesAdmin';
+  const SALES_TAGS = '@daisy_sale_leader @Kyo_SaleAdmin @Stella_SalesAdmin';
   const MKT_NIGHT = '@Chris_MKTSupport_Leader @Trivu_MarketingSupport @lucas_mktsupport';
   const MKT_DAY = '@Sarah_Pham_AM @josie_am';
   const TECH_NIGHT = '@vinny_tech @brian_technical';
@@ -26,8 +26,15 @@
   const CS_NIGHT = '@xuanthor_cs @joyce_cs';
   const CS_DAY = '@ThuTranCS';
 
-  test('pass case: Sales chỉ in trường của team, đã trim, Note trống thì bỏ dòng; cuối tin Many thanks team! + tag', () => {
-    assertEqual(build('sales'), 'Tên tiệm: ARIA NAIL BAR\nZipcode: 75001\nMID: 8800123\nCBN: (555) 123-4567 – Mr. Vương (Owner)' + SALES_END);
+  test('pass case: Sales cùng trường, bắt buộc, mẫu tin như MKT (link lead, Issue, Thanks team !); chỉ khác tag Sales mọi giờ', () => {
+    assertEqual(build('sales'), [
+      'Link Lead: https://crm/lead/9', 'Tên tiệm: ARIA NAIL BAR', 'Zipcode: 75001', 'MID: 8800123', 'CBN: (555) 123-4567 - Mr. Vương - Owner', '',
+      'Terminal mất kết nối', '', 'Thanks team !', SALES_TAGS
+    ].join('\n'));
+    assertEqual(buildAt(vn(22), 'sales').split('\n').pop(), SALES_TAGS);
+    assertEqual(missing('sales', { shop: 'A', role: '' }), missing('mkt', { shop: 'A', role: '' }));
+    const fieldsOf = (id) => config.teams.find(team => team.id === id);
+    assertEqual(['fields', 'required', 'lines', 'thanks', 'urgent'].map(key => fieldsOf('sales')[key]), ['fields', 'required', 'lines', 'thanks', 'urgent'].map(key => fieldsOf('mkt')[key]));
   });
 
   test('pass case: CS theo mẫu group CS: link ticket, Tên tiệm: / Zipcode: / MID: mỗi dòng, CBN, Issue, Thanks team !; tag ca 1-3 8:00 PM – 5:00 AM, ca 2 sau 5:00 AM', () => {
@@ -62,7 +69,7 @@
       cbnLine('tech', { callVia: 'ft' }), cbnLine('tech', { language: 'eng' }), cbnLine('sales', { callVia: 'ft', language: 'eng' }),
       cbnLine('mkt', { callVia: 'ft', language: 'eng' }, { ...VALUES, phone: '', contact: '', role: '' })
     ], [
-      'FT: (555) 123-4567 - Mr. Vương - Owner', 'CBN: (555) 123-4567 - Mr. Vương - Owner - ENG', 'FT: (555) 123-4567 – Mr. Vương (Owner) – ENG', null
+      'FT: (555) 123-4567 - Mr. Vương - Owner', 'CBN: (555) 123-4567 - Mr. Vương - Owner - ENG', 'FT: (555) 123-4567 - Mr. Vương - Owner - ENG', null
     ]);
   });
 
@@ -90,13 +97,13 @@
     assertEqual(missing('tech', { lead: 'x', role: '' }), ['CBN', 'Tên người liên hệ', 'Tên tiệm', 'Issue']);
   });
 
-  test('pass case: GẤP mọi team: tick => 🔥🔥🔥 URGENT!! đầu tin (Sales) / ngay dưới link lead, link ticket', () => {
+  test('pass case: GẤP mọi team: tick => 🔥🔥🔥 URGENT!! ngay dưới link lead, link ticket', () => {
     const urgent = (team) => build(team, { ...VALUES, ticket: 'https://crm/ticket/7' }, { urgent: true }).split('\n').slice(0, 3);
     assertEqual(['tech', 'mkt', 'cs', 'sales'].map(urgent), [
       ['Link Lead: https://crm/lead/9', '🔥🔥🔥 URGENT!!', 'Tên tiệm: ARIA NAIL BAR'],
       ['Link Lead: https://crm/lead/9', '🔥🔥🔥 URGENT!!', 'Tên tiệm: ARIA NAIL BAR'],
       ['Link Ticket: https://crm/ticket/7', '🔥🔥🔥 URGENT!!', 'Tên tiệm: ARIA NAIL BAR'],
-      ['🔥🔥🔥 URGENT!!', 'Tên tiệm: ARIA NAIL BAR', 'Zipcode: 75001']
+      ['Link Lead: https://crm/lead/9', '🔥🔥🔥 URGENT!!', 'Tên tiệm: ARIA NAIL BAR']
     ]);
   });
 
@@ -160,13 +167,13 @@
   });
 
   test('pass case: CBN ghép phần nào có thì in phần đó; Tên tiệm / Zipcode / MID trống thì bỏ dòng đó', () => {
-    assertEqual(build('sales', { shop: 'A', mid: '9', role: 'Staff' }), 'Tên tiệm: A\nMID: 9\nCBN: Staff' + SALES_END);
-    assertEqual(build('sales', { phone: '(555) 123-4567', contact: 'Ms Lan' }), 'CBN: (555) 123-4567 – Ms Lan' + SALES_END);
+    assertEqual(build('sales', { shop: 'A', mid: '9', role: 'Staff' }), ['Tên tiệm: A', 'MID: 9', 'CBN: Staff', '', 'Thanks team !', SALES_TAGS].join('\n'));
+    assertEqual(build('sales', { phone: '(555) 123-4567', contact: 'Ms Lan' }), ['CBN: (555) 123-4567 - Ms Lan', '', 'Thanks team !', SALES_TAGS].join('\n'));
   });
 
   test('pass case: chưa nhập trường nào của team => rỗng; trường bắt buộc còn thiếu theo thứ tự form', () => {
-    assertEqual([build('sales', {}), build('sales', { issue: 'ABC' })], ['', '']);
-    assertEqual(missing('sales', { shop: 'A' }), ['CBN', 'ZIP Code']);
+    assertEqual([build('sales', {}), build('sales', { ticket: 'ABC' })], ['', '']);
+    assertEqual(missing('sales', { shop: 'A' }), ['CBN', 'Tên người liên hệ', 'Link Lead', 'ZIP Code', 'MID', 'Issue']);
     assertEqual(['sales', 'mkt', 'cs', 'tech'].map(team => missing(team)), [[], [], [], []]);
   });
 
@@ -218,11 +225,14 @@
     service.setTeam('sales');
     service.setValue('shop', 'ARIA');
     const partial = output.compute();
-    assertEqual([partial.showTitle, partial.title, partial.canCopyBody, partial.missingFields], [false, '', false, ['CBN', 'ZIP Code']]);
-    service.setValue('zip', '75001');
-    service.setValue('phone', '(555) 123-4567');
-    assertEqual([output.compute().body, output.compute().canCopyBody], ['Tên tiệm: ARIA\nZipcode: 75001\nCBN: (555) 123-4567' + SALES_END, true]);
-    assertEqual([output.imageList(), output.pasteTarget('s1')], [[], null]);
+    assertEqual([partial.showTitle, partial.title, partial.canCopyBody, partial.missingFields],
+      [false, '', false, ['CBN', 'Tên người liên hệ', 'Link Lead', 'ZIP Code', 'MID', 'Issue']]);
+    Object.entries({ zip: '75001', phone: '(555) 123-4567', contact: 'Lan', lead: 'https://crm/lead/9', mid: '88', issue: 'Hỏi gói' })
+      .forEach(([key, value]) => service.setValue(key, value));
+    assertEqual([output.compute().body, output.compute().canCopyBody], [[
+      'Link Lead: https://crm/lead/9', 'Tên tiệm: ARIA', 'Zipcode: 75001', 'MID: 88', 'CBN: (555) 123-4567 - Lan', '', 'Hỏi gói', '', 'Thanks team !', SALES_TAGS
+    ].join('\n'), true]);
+    assertEqual([output.imageList(), output.pasteTarget('s1')], [[], 'pass:issue']);   // Sales có Issue: Ctrl+V ảnh vào Issue
     service.reset();
     assertEqual([store.get().passCase, store.get().passCase.team, store.get().ticket.summary], [D.passCase.createEmptyPassCase(config), 'tech', 'giữ']);
   });
@@ -260,13 +270,13 @@
       [true, 'cs', '(555) 123-4567', 'Mr. Vương', 'Owner', '75001', 'giữ']);
   });
 
-  test('pass case: Issue có ảnh (MKT / Tech): Ctrl+V vào Issue, khối Ảnh chỉ ảnh Chuyển case; Ticket mới chỉ xóa ảnh Chuyển case', async () => {
+  test('pass case: Issue có ảnh (mọi team): Ctrl+V vào Issue, khối Ảnh chỉ ảnh Chuyển case; Ticket mới chỉ xóa ảnh Chuyển case', async () => {
     const { images, output, service } = setup({ nav: { group: 'ticket', ticketType: 'transfer' } });
     const png = () => new Blob([''], { type: 'image/png' });
     await images.add('s1', [png()]);
     await images.add('pass:issue', [png(), png()]);
     service.setTeam('sales');
-    assertEqual([output.pasteTarget('s1'), output.imageList().length], [null, 0]);
+    assertEqual([output.pasteTarget('s1'), output.imageList().length], ['pass:issue', 2]);
     service.setTeam('mkt');
     assertEqual([output.pasteTarget('s1'), output.imageList().map(entry => entry.label)], ['pass:issue', ['Issue – ảnh 1', 'Issue – ảnh 2']]);
     service.reset();

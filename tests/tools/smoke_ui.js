@@ -257,15 +257,15 @@
     await settle();
     type($('#pass_shop'), 'ARIA NAIL BAR');
     await settle();
-    check('Chuyển case Sales: thiếu trường bắt buộc => khóa Copy, báo thiếu', $('#copyBody').disabled && $('#warn').textContent.includes('CBN, ZIP Code'),
-      $('#warn').textContent);
+    check('Chuyển case Sales: thiếu trường bắt buộc (giống MKT) => khóa Copy, báo thiếu', $('#copyBody').disabled &&
+      $('#warn').textContent.includes('CBN, Tên người liên hệ, Link Lead, ZIP Code, MID, Issue'), $('#warn').textContent);
     type($('#pass_zip'), '75001');
     type($('#pass_phone'), '5551234567');
     clickText('#form', 'Owner');
     await settle();
-    check('Chuyển case Sales: đủ => mở Copy, Phone tự format, cuối tin Many thanks team! + tag Sales',
-      !$('#copyBody').disabled &&
-      $('#outBody').textContent === 'Tên tiệm: ARIA NAIL BAR\nZipcode: 75001\nCBN: (555) 123-4567 – Owner\nMany thanks team!\n@daisy_sale_leader @Kyo_SaleAdmin @Stella_SalesAdmin',
+    check('Chuyển case Sales: mẫu tin như MKT, Phone tự format, có ô Issue dán ảnh, cuối tin Thanks team ! + tag Sales',
+      !!$('[data-img-key="pass:issue"] .pzone') && !!$('#pass_lead') &&
+      $('#outBody').textContent === 'Tên tiệm: ARIA NAIL BAR\nZipcode: 75001\nCBN: (555) 123-4567 - Owner\n\nThanks team !\n@daisy_sale_leader @Kyo_SaleAdmin @Stella_SalesAdmin',
       $('#outBody').textContent);
     check('Chuyển case: nút Lưu offline và Mở file offline bị khóa', $('#offSave').disabled && $('#offOpen').disabled);
     clickText('#form', 'MKT');

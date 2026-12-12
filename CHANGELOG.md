@@ -2,6 +2,10 @@
 
 Mỗi lần tăng `version` trong `config/app.js` thì thêm 1 dòng ở đầu ngày tương ứng: version · đổi gì (người dùng thấy gì) · mục REQUIREMENTS liên quan. Bản cũ hơn 2026-11-12 chưa ghi version, tóm tắt theo commit.
 
+## 2026-12-12
+
+- `v2026-12-12.1` · **Chuyển case → Sales** giống hệt MKT: trường (thêm Link Lead, Issue có dán ảnh; bỏ Note), bắt buộc (CBN, Tên người liên hệ, Link Lead, Tên tiệm, ZIP, MID, Issue), mẫu tin (`Link Lead:` đầu tin, `CBN: Phone - Tên - Vai trò`, Issue, `Thanks team !`). Group Telegram và tag Sales giữ nguyên. §22.1, §22.2
+
 ## 2026-12-05
 
 - `v2026-12-05.1` · **Tính point từ file CSV**: case `Completed by 2 staffs #2` tính **point Type × 0.6** (KPI mới: người resolve được 0.6), mục riêng **Case chia điểm** (Point Type / Hệ số / Point tính). Outcome lạ chưa có quy tắc vẫn liệt kê ở Case tính điểm khác. Hệ số ở `ticketPoints.outcomeShares` (`config/app.js`). §26

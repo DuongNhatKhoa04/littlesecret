@@ -650,39 +650,26 @@ iPad (Safari) ──LAN──► phone-upload (port 8765) ◄── Ticket Write
 
 | Team | Trường |
 |---|---|
-| Sales | CBN ★ · Tên người liên hệ · Vai trò tại tiệm · Tên tiệm ★ · ZIP Code ★ · MID · Note |
+| Sales | Giống MKT (từ `v2026-12-12.1`): CBN ★ · Tên người liên hệ ★ · Vai trò tại tiệm · Link Lead ★ · Tên tiệm ★ · ZIP Code ★ · MID ★ · Issue ★ |
 | MKT | CBN ★ · Tên người liên hệ ★ · Vai trò tại tiệm · Link Lead ★ · Tên tiệm ★ · ZIP Code ★ · MID ★ · Issue ★ |
 | CS | CBN ★ · Tên người liên hệ ★ · Vai trò tại tiệm · Link Ticket ★ · Tên tiệm ★ · ZIP Code ★ · MID ★ · Issue ★ |
 | Tech | CBN ★ · Tên người liên hệ ★ · Vai trò tại tiệm · Link Lead ★ · Tên tiệm ★ · Issue ★ |
 
 - Xếp chung 1 hàng (mọi team có các trường này): **Tên tiệm + ZIP Code**; **CBN + Tên người liên hệ + Vai trò tại tiệm** (màn hình hẹp thì Vai trò xuống hàng). Khai báo ở `rows` trong config.
-- **CBN**: ô Phone, tự format như §4. **Vai trò tại tiệm**: `Owner` / `Manager` / `Staff` / `Partner`, bấm lại lựa chọn đang chọn là bỏ chọn. **Issue**, **Note**: ô nhiều dòng. Khi gõ (từ `v2026-11-26.3`, theo `autoCapitalize` §6.2): **Tên người liên hệ** tự viết hoa chữ cái đầu mỗi từ (đầu ô và sau dấu cách, vd `nguyễn văn an` → `Nguyễn Văn An`; không đổi chữ còn lại); **Issue** tự viết hoa chữ cái đầu mỗi dòng như ô ticket (bỏ qua link, email, tên file, `iPhone`). Gõ dấu tiếng Việt xong mới viết hoa, giữ vị trí con trỏ. Note không tự viết hoa.
-- **Issue** (MKT, CS, Tech) có ô dán ảnh + `+ Thêm ảnh (Ctrl+V)` + nút chụp màn hình, giống mục ticket (§10): Ctrl+V ảnh khi đang gõ trong Issue cũng vào ảnh Issue. Đổi qua lại MKT / CS / Tech giữ ảnh (cùng trường Issue).
+- **CBN**: ô Phone, tự format như §4. **Vai trò tại tiệm**: `Owner` / `Manager` / `Staff` / `Partner`, bấm lại lựa chọn đang chọn là bỏ chọn. **Issue**: ô nhiều dòng. Khi gõ (từ `v2026-11-26.3`, theo `autoCapitalize` §6.2): **Tên người liên hệ** tự viết hoa chữ cái đầu mỗi từ (đầu ô và sau dấu cách, vd `nguyễn văn an` → `Nguyễn Văn An`; không đổi chữ còn lại); **Issue** tự viết hoa chữ cái đầu mỗi dòng như ô ticket (bỏ qua link, email, tên file, `iPhone`). Gõ dấu tiếng Việt xong mới viết hoa, giữ vị trí con trỏ.
+- **Issue** (mọi team) có ô dán ảnh + `+ Thêm ảnh (Ctrl+V)` + nút chụp màn hình, giống mục ticket (§10): Ctrl+V ảnh khi đang gõ trong Issue cũng vào ảnh Issue. Đổi team giữ ảnh (cùng trường Issue).
 - **CBN / FT** và **VIE / ENG** (từ `v2026-11-26.4`, mọi team): 2 cụm nút nhỏ ngay dưới hàng CBN, mặc định `CBN` + `VIE`. Bấm để chọn; `Alt+C` đổi CBN ↔ FT, `Alt+X` đổi VIE ↔ ENG (chạy cả khi đang gõ trong ô, con trỏ không mất; hộp đang mở như xem trước Gửi Telegram thì không đổi). Nút không vào Tab. Lưu cùng form (`passCase.callVia`, `passCase.language`), F5 vẫn giữ, `Ticket mới` về mặc định. Ô CBN vẫn là số phone (FT = khách FaceTime bằng số đó). Khai báo ở `switches` trong config.
-- Mọi team có ô tick **GẤP**, nằm ngay dưới ô Issue (Sales: dưới Note) để viết xong mô tả là tick luôn. Đổi team vẫn giữ tick.
+- Mọi team có ô tick **GẤP**, nằm ngay dưới ô Issue để viết xong mô tả là tick luôn. Đổi team vẫn giữ tick.
 - **Từ ticket sang CS**: form ticket (Hỗ trợ merchant) có nút chữ `Pass case cho CS, mang theo Phone, Tên và Vai trò` ngay dưới hàng Phone (không vào Tab, Enter ở Tên merchant vẫn sang ý đầu). Bấm → mở Chuyển case team **CS**, điền **CBN** ← Phone, **Tên người liên hệ** ← Tên merchant, **Vai trò** ← Vai trò; ô ticket trống thì giữ chữ đang có ở Chuyển case. Ticket không đổi. Vì CS cần Link Ticket: viết ticket → Điền ticket tạo ticket → bấm nút → lấy Link Ticket / Issue (và ZIP từ trang Lead) bằng bookmark §22.4. Khai báo ở `fromTicket` trong config.
 - **CS** và **Tech** có khung lưu ý (kiểm tra ticket, Proof, Dispute, quá tải cuộc gọi / phạm vi FRT, Reconnect Terminal, case khẩn cấp) theo thông báo pass case.
 
 ### 22.2 Tin nhắn (output)
 
-Sales:
+Mẫu theo group từng team. **Sales** dùng đúng mẫu MKT (từ `v2026-12-12.1`; trước đó Sales có Note, dòng `CBN: <Phone> – <Tên> (<Vai trò>)`, cuối `Many thanks team!`):
 
 ```
-🔥🔥🔥 URGENT!!                     (chỉ khi tick GẤP)
-Tên tiệm: <Tên tiệm>
-Zipcode: <ZIP>
-MID: <MID>
-CBN: <Phone> – <Tên> (<Vai trò>)
-NOTE: <Note>
-Many thanks team!
-<tag>
-```
-
-MKT, CS, Tech theo mẫu riêng của group từng team:
-
-```
-MKT / CS                            Tech
-Link Lead: <…> / Link Ticket: <…>   Link Lead: <Link Lead>
+Sales / MKT / CS                    Tech
+Link Lead (CS: Link Ticket): <…>    Link Lead: <Link Lead>
 🔥🔥🔥 URGENT!!                      🔥🔥🔥 URGENT!!        (chỉ khi tick GẤP)
 Tên tiệm: <Tên tiệm>                Tên tiệm: <Tên tiệm>
 Zipcode: <ZIP>
@@ -695,7 +682,7 @@ Thanks team !                       Thanks team !
 <tag theo ca>                       <tag theo ca>
 ```
 
-- MKT, CS, Tech: dòng trống giữ nguyên; dòng bị bỏ (vd không có Issue) thì không để lại 2 dòng trống liền nhau.
+- Dòng trống giữ nguyên; dòng bị bỏ (vd không có Issue) thì không để lại 2 dòng trống liền nhau.
 
 - **Tag** (cách nhau 1 space):
   - Sales, mọi giờ: `@daisy_sale_leader @Kyo_SaleAdmin @Stella_SalesAdmin`.
@@ -707,14 +694,14 @@ Thanks team !                       Thanks team !
   - Tên đã thêm tay lưu riêng theo team (`ticketWriter.passTags.v1`, §12) để gõ ô Thêm tag ra gợi ý của team đang chọn như ô Tóm tắt: ↓/↑ chọn, Enter thêm, Esc đóng, `×` xóa gợi ý.
   - Dán vào app chat chỉ ra chữ `@tên`; có app phải gõ `@` chọn lại người thì mới thành tag thật.
 
-- **FT**: chữ `CBN:` đầu dòng thành `FT:` (vd `FT: <Phone> - <Tên> - <Vai trò>`). **ENG**: thêm ngôn ngữ cuối dòng CBN / FT, cùng dấu nối của dòng: MKT / CS / Tech `… - <Vai trò> - ENG`, Sales `… – <Tên> (<Vai trò>) – ENG`. VIE (mặc định) không in gì. Chưa nhập Phone / Tên / Vai trò thì dòng vẫn bị bỏ, không in riêng `FT` / `ENG`.
+- **FT**: chữ `CBN:` đầu dòng thành `FT:` (vd `FT: <Phone> - <Tên> - <Vai trò>`). **ENG**: thêm ngôn ngữ cuối dòng CBN / FT, cùng dấu nối của dòng: mọi team `… - <Vai trò> - ENG`. VIE (mặc định) không in gì. Chưa nhập Phone / Tên / Vai trò thì dòng vẫn bị bỏ, không in riêng `FT` / `ENG`.
 - Giá trị đã trim. Link Lead / Link Ticket / Tên tiệm / Zipcode / MID mỗi thứ 1 dòng có nhãn (`Link Lead: …`, `Link Ticket: …`, `Tên tiệm: …`, `Zipcode: …`, `MID: …`), ô trống thì bỏ dòng đó (vd không có MID → không có dòng `MID:`). Dòng CBN phần nào trống thì bỏ phần đó; cả dòng trống thì bỏ dòng. Ô nhiều dòng giữ xuống dòng.
 - Chỉ in trường của team đang chọn. Chưa nhập trường nào của team → tin nhắn rỗng.
 
 ### 22.3 Khu Kết quả & Copy
 
 - Giống §17: ẩn Title, có Nội dung + `Copy nội dung` (`Alt+2`).
-- **Khối Ảnh**: chỉ ảnh Issue của Chuyển case (nhãn `Issue`, `Issue – ảnh N`), copy từng ảnh / tải ZIP / PDF như ticket. Ảnh lưu như ảnh ticket (IndexedDB): F5 không mất. Ctrl+V ảnh ngoài ô nhập → vào Issue; team không có Issue (Sales) → không làm gì. Tin nhắn không ghi gì về ảnh.
+- **Khối Ảnh**: chỉ ảnh Issue của Chuyển case (nhãn `Issue`, `Issue – ảnh N`), copy từng ảnh / tải ZIP / PDF như ticket. Ảnh lưu như ảnh ticket (IndexedDB): F5 không mất. Ctrl+V ảnh ngoài ô nhập → vào Issue (mọi team có Issue). Tin nhắn không ghi gì về ảnh.
 - **Copy nội dung** khóa khi tin nhắn rỗng hoặc còn trường bắt buộc trống; cảnh báo `Còn thiếu: <các trường>. Điền đủ rồi mới copy được.`
 - `Lưu ticket làm template` bị khóa.
 - `Ticket mới`: hỏi xác nhận → xóa form Chuyển case (về team Tech) và ảnh Issue, không đụng ticket, ảnh ticket và các form SMS. `Ticket mới` ở Viết ticket xóa hết ảnh, kể cả ảnh Chuyển case (cùng 1 cuộc gọi).

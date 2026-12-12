@@ -24,8 +24,7 @@
       phone: { label: 'CBN', kind: 'phone', ph: 'Số gọi lại' },
       contact: { label: 'Tên người liên hệ', ph: 'Nếu có, vd Mr. Vương', capitalize: 'words' },
       role: { label: 'Vai trò tại tiệm', kind: 'choice', options: ['Owner', 'Manager', 'Staff', 'Partner'] },
-      issue: { label: 'Issue', kind: 'multiline', ph: 'Vấn đề cần hỗ trợ', images: true, capitalize: 'lines' },
-      note: { label: 'Note', kind: 'multiline', ph: 'Tùy chọn' }
+      issue: { label: 'Issue', kind: 'multiline', ph: 'Vấn đề cần hỗ trợ', images: true, capitalize: 'lines' }
     },
 
     // Nút chọn nhanh ngay dưới hàng CBN (mọi team), option đầu là mặc định, Ticket mới về mặc định. id lưu trong state => không đổi.
@@ -53,10 +52,11 @@
     // thanks: thay câu cảm ơn chung (thanks bên dưới) cho riêng team này.
     teams: [
       {
-        id: 'sales', label: 'Sales', chatId: '-1006036162659', urgent: '🔥🔥🔥 URGENT!!',
-        fields: ['phone', 'contact', 'role', 'shop', 'zip', 'mid', 'note'],
-        required: ['shop', 'zip', 'phone'],
-        lines: ['{urgent}', 'Tên tiệm: {shop}', 'Zipcode: {zip}', 'MID: {mid}', '{via}: {cbn}', 'NOTE: {note}'],
+        // Trường, bắt buộc, mẫu tin giống hệt MKT (chỉ khác group và người tag)
+        id: 'sales', label: 'Sales', chatId: '-1006036162659', thanks: 'Thanks team !', urgent: '🔥🔥🔥 URGENT!!',
+        fields: ['phone', 'contact', 'role', 'lead', 'shop', 'zip', 'mid', 'issue'],
+        required: ['lead', 'shop', 'zip', 'mid', 'phone', 'contact', 'issue'],
+        lines: ['Link Lead: {lead}', '{urgent}', 'Tên tiệm: {shop}', 'Zipcode: {zip}', 'MID: {mid}', '{via}: {caller}', '', '{issue}', ''],
         tags: [{ names: ['@daisy_sale_leader', '@Kyo_SaleAdmin', '@Stella_SalesAdmin'] }]
       },
       {
