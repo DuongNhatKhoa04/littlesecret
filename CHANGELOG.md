@@ -4,6 +4,7 @@ Mỗi lần tăng `version` trong `config/app.js` thì thêm 1 dòng ở đầu 
 
 ## 2026-12-14
 
+- `v2026-12-14.4` · Sửa lỗi giao diện: khi cuộn khu Kết quả, nội dung (vd tin SMS) lộ ra ở khe dưới dải **Copy để điền**; dải giờ bám sát mép dưới khung. §3
 - `v2026-12-14.3` · Ticket report (bản cá nhân): 2 thanh tiến độ (tháng, hôm nay) dày hơn, bo tròn, nền rõ hơn; đạt mục tiêu ngày thì thanh hôm nay chuyển xanh. §25.1
 - `v2026-12-14.2` · **Chuyển case CS**: dưới GẤP có `Order giấy` / `Dispute` / `Collect payment`, chọn thì đổi người tag mặc định (YPhan_CS / 4 người Dispute / 4 Accountant), bấm lại = về tag theo ca. **Viết ticket**: Tên merchant tự viết hoa chữ đầu mỗi từ; dán dòng `CBN: (315) 941-7310 - Nhung - Owner` vào ô Phone / Tên merchant là tự điền Phone, Tên, Vai trò (thiếu Vai trò vẫn dán được). §4, §22.1
 - `v2026-12-14.1` · SMS Promotion: thêm khung **lưu ý MMS** dưới Price (chỉ đọc): giá $0.10, tối đa 1600 ký tự, tối đa 3 hình ảnh, mỗi hình không quá 300Kb. Không đổi tin nhắn / giá. §16.1

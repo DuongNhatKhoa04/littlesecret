@@ -42,9 +42,10 @@
 #outPane .icard .tick { color: var(--slab-tick); }
 .icard .copy { margin-left: 0; flex: none; }
 
-/* Dải đáy: ghim khi cuộn để Copy để điền luôn trong tầm mắt */
+/* Dải đáy: ghim khi cuộn để Copy để điền luôn trong tầm mắt. Sticky tính từ mép trong lề của khung cuộn: bottom 0 chừa 1 khe
+   bằng lề dưới, nội dung cuộn lộ ra dưới dải => kéo dải xuống sát mép khung. */
 .dock {
-  position: sticky; bottom: 0; margin: auto -28px 0; padding: 18px 28px 22px;
+  position: sticky; bottom: calc(-1 * var(--pane-pad-y, 0px)); margin: auto -28px 0; padding: 18px 28px 22px;
   display: flex; flex-wrap: wrap; align-items: center; gap: 10px 18px;
   background: var(--slab-dock); border-radius: 0 0 16px 16px;
 }
