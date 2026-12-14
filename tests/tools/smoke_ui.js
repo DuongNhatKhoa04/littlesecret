@@ -138,6 +138,25 @@
     await settle();
     check('Vai trò tại tiệm cùng hàng Phone: chọn => "Phone: … - Mr. Vương - Owner", bấm lại => bỏ',
       withRole.includes(' - Mr. Vương - Owner') && !$('#outBody').textContent.includes('Owner') && !!$('.contact-row #f_merchant'), withRole);
+    type($('#f_merchant'), 'nguyễn văn an');
+    check('Tên merchant: tự viết hoa chữ đầu mỗi từ', $('#f_merchant').value === 'Nguyễn Văn An', $('#f_merchant').value);
+    const callerData = new DataTransfer();
+    callerData.setData('text/plain', 'CBN: (315) 941-7310 - Nhung - Owner');
+    $('#f_phone').dispatchEvent(new ClipboardEvent('paste', { clipboardData: callerData, bubbles: true, cancelable: true }));
+    await settle();
+    check('Dán "CBN: (315) 941-7310 - Nhung - Owner" vào Phone => điền Phone, Tên merchant, Vai trò, con trỏ ở Tên',
+      $('#f_phone').value === '(315) 941-7310' && $('#f_merchant').value === 'Nhung' && roleButton().getAttribute('aria-pressed') === 'true' &&
+      $('#outBody').textContent.startsWith('Phone: (315) 941-7310 - Nhung - Owner') && focused() === 'f_merchant', [$('#f_phone').value, $('#f_merchant').value, $('#outBody').textContent]);
+    const nameOnly = new DataTransfer();
+    nameOnly.setData('text/plain', 'CBN: (315) 941-7311 - lan');
+    $('#f_merchant').dispatchEvent(new ClipboardEvent('paste', { clipboardData: nameOnly, bubbles: true, cancelable: true }));
+    await settle();
+    check('Dán dòng CBN không có Vai trò vào Tên merchant => điền Phone + Tên (viết hoa), Vai trò giữ nguyên',
+      $('#f_phone').value === '(315) 941-7311' && $('#f_merchant').value === 'Lan' && roleButton().getAttribute('aria-pressed') === 'true', [$('#f_phone').value, $('#f_merchant').value]);
+    type($('#f_phone'), '0901');
+    type($('#f_merchant'), 'Mr. Vương');
+    roleButton().click();
+    await settle();
     type($('textarea[data-key="s1"]'), 'terminal lỗi');
     await settle();
     check('title', $('#outTitle').textContent === 'MẤT KẾT NỐI', $('#outTitle').textContent);
@@ -361,6 +380,22 @@
     check('Chuyển case CS: Ctrl+V chữ bookmark lấy trên trang ticket => điền Link Ticket, Tên tiệm, MID, Issue; không còn ô tick Assign',
       $('#pass_ticket').value === 'https://portal/v2/helpdesk/ticket/9#' && $('#pass_issue').value === 'PAX - SUCCESS' && !$('#pass_assign') &&
       $('#outBody').textContent.startsWith('Link Ticket: https://portal/v2/helpdesk/ticket/9#\nTên tiệm: TICKET NAILS' + zipLine + '\nMID: 4966'), $('#outBody').textContent);
+    const topicButton = (label) => $$('.pass-topics button').find(node => node.textContent === label);
+    const tagNames = () => $$('.pass-tag span').map(node => node.textContent);
+    const shiftTagNames = tagNames();
+    check('Chuyển case CS: dưới GẤP có Order giấy / Dispute / Collect payment', ['Order giấy', 'Dispute', 'Collect payment'].every(label => topicButton(label)) &&
+      !!$('.pass-urgent + .pass-topics'), $$('.pass-topics button').map(node => node.textContent));
+    topicButton('Dispute').click();
+    await settle();
+    check('Chuyển case CS: chọn Dispute => người tag mặc định là team Dispute, tin không đổi phần trên',
+      tagNames().join(' ') === '@ivanie_CS @KhangTran_CS @VictorNg_CS @CS_CrisNguyen' &&
+      $('#outBody').textContent.endsWith('\n@ivanie_CS @KhangTran_CS @VictorNg_CS @CS_CrisNguyen') && topicButton('Dispute').getAttribute('aria-pressed') === 'true', tagNames());
+    topicButton('Collect payment').click();
+    await settle();
+    check('Chuyển case CS: chọn Collect payment => tag 4 Accountant', tagNames().join(' ') === '@Xenia_Accountant @Zoe_Accountant @Olivia_Accountant @Zy_Accountant', tagNames());
+    topicButton('Collect payment').click();
+    await settle();
+    check('Chuyển case CS: bấm lại => bỏ chọn, về người tag theo ca', tagNames().join(' ') === shiftTagNames.join(' ') && !$$('.pass-topics button[aria-pressed="true"]').length, tagNames());
     // Gửi Telegram: chỉ mở hộp xem trước, không gửi thật (smoke không gọi mạng). Đang tạm ẩn (config telegram.hidden) thì chỉ kiểm tra đã ẩn.
     if (TW.registry.app().telegram.hidden) {
       key($('#pass_issue'), { key: 'g', altKey: true });

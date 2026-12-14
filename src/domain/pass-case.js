@@ -12,7 +12,7 @@
 
   function createEmptyPassCase(config) {
     const values = Object.fromEntries(Object.keys(config.fields).map(id => [id, '']));
-    return { team: defaultTeam(config).id, urgent: false, keepTags: false, ...defaultSwitches(config), values, tags: emptyTags(config) };
+    return { team: defaultTeam(config).id, urgent: false, topic: '', keepTags: false, ...defaultSwitches(config), values, tags: emptyTags(config) };
   }
 
   /** Tag chỉnh tay theo team: off = người ca này hôm nay nghỉ (bỏ tick), extra = người thêm vào (support thêm). */
@@ -33,12 +33,16 @@
     if (config.teams.some(team => team.id === raw.team)) passCase.team = raw.team;
     passCase.urgent = raw.urgent === true;
     passCase.keepTags = raw.keepTags === true;
+    if (config.teams.some(team => findTopic(team, raw.topic))) passCase.topic = raw.topic;
     Object.keys(config.switches).forEach(id => { passCase[id] = findOption(raw, config, id).id; });
     passCase.tags = sanitizeTags(raw.tags, config);
     const saved = raw.values && typeof raw.values === 'object' ? raw.values : {};
     Object.keys(passCase.values).forEach(id => { if (typeof saved[id] === 'string') passCase.values[id] = saved[id]; });
     return passCase;
   }
+
+  /** Lựa chọn (topics) của team theo id; team không có / id lạ => undefined. */
+  const findTopic = (team, id) => (team.topics || []).find(topic => topic.id === id);
 
   const findTeam = (passCase, config) => config.teams.find(team => team.id === passCase.team) || defaultTeam(config);
 
@@ -75,5 +79,5 @@
     return !name || name.startsWith(TAG_PREFIX) ? name : TAG_PREFIX + name;
   }
 
-  TW.domain.passCase = { createEmptyPassCase, sanitizePassCase, findTeam, findOption, imageKey, passCaseImageSlots, allPassCaseImageKeys, copyTicketFields, toTagName };
+  TW.domain.passCase = { createEmptyPassCase, sanitizePassCase, findTeam, findTopic, findOption, imageKey, passCaseImageSlots, allPassCaseImageKeys, copyTicketFields, toTagName };
 })(window.TW);

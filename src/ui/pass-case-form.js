@@ -1,4 +1,4 @@
-// src/ui/pass-case-form.js — Khu Nhập của Chuyển case: Team nhận, ô tick GẤP (Tech), các trường của team, lưu ý của team.
+// src/ui/pass-case-form.js — Khu Nhập của Chuyển case: Team nhận, ô tick GẤP + lựa chọn đổi người tag (CS), các trường của team, lưu ý của team.
 (function (TW) {
   'use strict';
 
@@ -76,7 +76,7 @@
       const field = config.fields[id];
       const input = control(id, field);
       const node = withBadge(labeledField(field.label, input), team.required.includes(id));
-      if (id === urgentFieldId(team)) input.after(urgentToggle());
+      if (id === urgentFieldId(team)) input.after(urgentToggle(), ...(team.topics ? [topicField(team)] : []));
       return field.images ? withImages(node, id) : node;
     }
 
@@ -114,6 +114,17 @@
     }
 
     const urgentToggle = () => checkToggle({ className: 'pass-urgent', checked: session.passCase().urgent, label: labels.urgent, onChange: passCaseService.setUrgent });
+    /** Lựa chọn ngay dưới GẤP (vd Order giấy / Dispute / Collect payment): chọn 1, bấm lại = bỏ chọn. */
+    function topicField(team) {
+      const current = team.topics.find(topic => topic.id === session.passCase().topic);
+      const box = el('div', 'pass-topics');
+      box.append(el('span', 'hint', labels.topic), toggleSegmented({
+        options: team.topics.map(topic => topic.label), value: current ? current.label : '', ariaLabel: labels.topic,
+        onChange: (label) => { const picked = team.topics.find(topic => topic.label === label); passCaseService.setTopic(picked ? picked.id : ''); }
+      }));
+      return box;
+    }
+
     const keepTagsToggle = () => checkToggle({ className: 'pass-keep-tags', checked: session.passCase().keepTags, label: labels.keepTags, onChange: passCaseService.setKeepTags });
 
     /** 1 người: ô tick (bỏ tick = hôm nay nghỉ); người thêm tay có thêm nút × để xóa khỏi danh sách. */

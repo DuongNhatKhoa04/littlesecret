@@ -283,4 +283,45 @@
     await images.clearKeys([]);   // chờ reset xóa xong
     assertEqual([images.list('pass:issue').length, images.list('s1').length], [0, 1]);
   });
+  test('pass case CS: lựa chọn dưới GẤP đổi người tag mặc định (thay người theo ca); bỏ chọn => về ca; không vào tin; Ticket mới bỏ chọn', () => {
+    const tagsAt = (now, topic) => buildAt(now, 'cs', VALUES, { topic }).split('\n').pop();
+    assertEqual([tagsAt(vn(10), 'paper'), tagsAt(vn(22), 'dispute'), tagsAt(vn(10), 'payment'), tagsAt(vn(10), ''), tagsAt(vn(22), 'xx')], [
+      '@YPhan_CS', '@ivanie_CS @KhangTran_CS @VictorNg_CS @CS_CrisNguyen', '@Xenia_Accountant @Zoe_Accountant @Olivia_Accountant @Zy_Accountant', CS_DAY, CS_NIGHT
+    ]);
+    assertEqual(buildAt(vn(10), 'cs', VALUES, { topic: 'dispute' }).split('\n').slice(0, -1), build('cs').split('\n').slice(0, -1));   // tin giữ nguyên
+    assertEqual(buildAt(vn(10), 'mkt', VALUES, { topic: 'dispute' }), build('mkt'));   // team không có lựa chọn => như cũ
+    const tags = { cs: { off: ['@KhangTran_CS'], extra: ['@helper'] } };
+    assertEqual(buildAt(vn(10), 'cs', VALUES, { topic: 'dispute', tags }).split('\n').pop(), '@ivanie_CS @VictorNg_CS @CS_CrisNguyen @helper');
+    assertEqual([passCase('cs', VALUES, { topic: 'dispute' }).topic, passCase('cs', VALUES, { topic: 'zzz' }).topic], ['dispute', '']);
+    const { store, service } = setup({ nav: { group: 'ticket', ticketType: 'transfer' } });
+    service.setTeam('cs');
+    service.setTopic('payment');
+    assertEqual(store.get().passCase.topic, 'payment');
+    service.reset();
+    assertEqual(store.get().passCase.topic, '');
+  });
+
+  test('dán dòng CBN: Phone - Tên - Vai trò (có / không nhãn CBN, FT, thiếu phần, ENG, mẫu Sales cũ); số / tên thường => null', () => {
+    const parse = (text) => D.callerLine.parseCallerLine(text, { roles: context.app.roles, langs: context.app.langs });
+    assertEqual(parse('CBN: (315) 941-7310 - Nhung - Owner'), { phone: '(315) 941-7310', name: 'Nhung', role: 'Owner', lang: '' });
+    assertEqual(parse(' FT: 3159417310 - Mr. Vương - manager - ENG '), { phone: '(315) 941-7310', name: 'Mr. Vương', role: 'Manager', lang: 'ENG' });
+    assertEqual(parse('CBN: (315) 941-7310 - Nhung'), { phone: '(315) 941-7310', name: 'Nhung', role: '', lang: '' });
+    assertEqual(parse('CBN: (315) 941-7310'), { phone: '(315) 941-7310', name: '', role: '', lang: '' });
+    assertEqual(parse('CBN: (555) 123-4567 – Mr. Vương (Owner)'), { phone: '(555) 123-4567', name: 'Mr. Vương', role: 'Owner', lang: '' });
+    assertEqual(parse('(315) 941-7310 - Nhung - Owner'), { phone: '(315) 941-7310', name: 'Nhung', role: 'Owner', lang: '' });
+    assertEqual(parse('Link Lead: https://crm/1\nTên tiệm: A\nCBN: +1 315-941-7310 - Lan - Staff\n\nIssue'), { phone: '(315) 941-7310', name: 'Lan', role: 'Staff', lang: '' });
+    assertEqual([parse('(315) 941-7310'), parse('Nguyễn Văn An'), parse('Anh - Em'), parse('a\nb'), parse('CBN: ')], [null, null, null, null, null]);
+  });
+
+  test('ticket: dán dòng CBN điền Phone / Tên merchant / Vai trò / ngôn ngữ; phần không có thì giữ chữ đang có', () => {
+    const { store } = setup({ nav: { group: 'ticket', ticketType: 'incident' } });
+    const ticketService = A.ticketService.createTicketService({ context, store });
+    ticketService.setField('role', 'Staff');
+    ticketService.fillCaller({ phone: '(315) 941-7310', name: 'Nhung', role: '', lang: 'XX' });
+    const picked = () => ['phone', 'merchant', 'role', 'lang'].map(field => store.get().ticket[field]);
+    const lang = store.get().ticket.lang;
+    assertEqual(picked(), ['(315) 941-7310', 'Nhung', 'Staff', lang]);
+    ticketService.fillCaller({ phone: '', name: 'Lan', role: 'Owner', lang: 'ENG' });
+    assertEqual(picked(), ['(315) 941-7310', 'Lan', 'Owner', 'ENG']);
+  });
 })(window.TW);

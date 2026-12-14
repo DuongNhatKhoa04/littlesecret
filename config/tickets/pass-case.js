@@ -8,7 +8,7 @@
     labels: {
       team: 'Team nhận', urgent: 'GẤP',
       tags: 'Tag (bỏ tick người hôm nay nghỉ)', tagAdd: 'Thêm', tagPh: '@tên người support thêm', tagRemove: 'Bỏ',
-      keepTags: 'Giữ tag khi Ticket mới'
+      keepTags: 'Giữ tag khi Ticket mới', topic: 'Loại case (đổi người tag)'
     },
 
     // Mọi trường của form. Đổi team vẫn giữ chữ đã nhập (trường cùng id = cùng ý nghĩa). id lưu trong state => không đổi id đang có.
@@ -46,6 +46,8 @@
     // fields: thứ tự trên form · required: thiếu thì khóa Copy · tips: lưu ý hiện trên form.
     // urgent: có ô tick GẤP; tick thì chữ này vào chỗ {urgent} trong lines (không tick => bỏ dòng).
     // tags: người cần tag ở dòng cuối; có from/to (giờ VN, HH:MM) thì chỉ tag trong ca đó, from > to = ca qua đêm. Ngoài mọi ca => không tag.
+    // topics: lựa chọn ngay dưới ô GẤP (chọn 1, bấm lại = bỏ chọn). Chọn thì người tag mặc định = tags của lựa chọn (thay người theo ca).
+    //   Không in vào tin nhắn. id lưu trong state => không đổi id đang có.
     // lines: từng dòng tin nhắn. {id} = giá trị ô (vd 'Tên tiệm: {shop}'), {cbn} = Phone – Tên (Vai trò), {caller} = Phone - Tên - Vai trò,
     //   {via} = CBN / FT (switches.callVia); {cbn}, {caller} có thêm ngôn ngữ ở cuối khi chọn ENG.
     //   Dòng có {…} mà mọi chỗ đều trống thì bỏ dòng. '' = dòng trống (2 dòng trống liền nhau / ở đầu tin chỉ giữ 1 / bỏ).
@@ -77,6 +79,11 @@
         tags: [
           { from: '20:00', to: '05:00', names: ['@xuanthor_cs', '@joyce_cs'] },
           { from: '05:00', to: '20:00', names: ['@ThuTranCS'] }
+        ],
+        topics: [
+          { id: 'paper',   label: 'Order giấy',      tags: ['@YPhan_CS'] },
+          { id: 'dispute', label: 'Dispute',         tags: ['@ivanie_CS', '@KhangTran_CS', '@VictorNg_CS', '@CS_CrisNguyen'] },
+          { id: 'payment', label: 'Collect payment', tags: ['@Xenia_Accountant', '@Zoe_Accountant', '@Olivia_Accountant', '@Zy_Accountant'] }
         ],
         tips: [
           'Kiểm tra Ticket: xem lại lịch sử ticket trước khi tạo mới để tránh trùng lặp; xem Notes của CS để chủ động cập nhật thông tin cho MC.',

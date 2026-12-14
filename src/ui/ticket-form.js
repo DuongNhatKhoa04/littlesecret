@@ -2,7 +2,9 @@
 (function (TW) {
   'use strict';
 
-  const { $$, el, button, choiceGroup, toggleSegmented, autoGrow, isComposing, focusNext, labeledField, textInput, maskPhone } = TW.ui.dom;
+  const { $$, el, button, choiceGroup, toggleSegmented, autoGrow, isComposing, focusNext, labeledField, textInput, applyCase, maskPhone } = TW.ui.dom;
+  const { capitalizeWords } = TW.domain.text;
+  const { parseCallerLine } = TW.domain.callerLine;
   const { isConclusionSection, isSectionHidden } = TW.domain.ticket;
 
   const IDEA_HINT = 'Enter: ý mới · Shift+Enter: xuống dòng · Tab: field kế tiếp · Ctrl+V: dán ảnh';
@@ -29,10 +31,22 @@
       onChange: (role) => ticketService.setField('role', role)
     }));
 
+    const capitalizeName = (text) => (app.autoCapitalize ? capitalizeWords(text) : text);
+
+    /** Dán dòng "CBN: (315) 941-7310 - Nhung - Owner" (copy từ tin Chuyển case / Telegram) vào Phone hoặc Tên => điền cả 3 ô. */
+    function pasteCaller(event) {
+      const caller = parseCallerLine(event.clipboardData.getData('text/plain'), { roles: app.roles, langs: app.langs });
+      if (!caller) return;   // dán số / tên thường thì để ô tự dán
+      event.preventDefault();
+      ticketService.fillCaller({ ...caller, name: capitalizeName(caller.name) });
+    }
+
     /** Phone + Tên merchant + Vai trò (không bắt buộc) cùng 1 hàng; in ra "Phone: (111) 111-1111 - Mr. Vương - Owner". */
     function contactRow() {
       const row = el('div', 'field-row contact-row');
-      row.append(textField('phone', { inputMode: 'tel', format: maskPhone }), textField('merchant'), roleField());
+      const nameFormat = app.autoCapitalize ? { format: (input) => applyCase(input, capitalizeWords) } : {};
+      row.append(textField('phone', { inputMode: 'tel', format: maskPhone }), textField('merchant', nameFormat), roleField());
+      ['#f_phone', '#f_merchant'].forEach(selector => row.querySelector(selector).addEventListener('paste', pasteCaller));
       return row;
     }
 
@@ -126,7 +140,8 @@
     function restoreFocus(focus) {
       $$('textarea', root).forEach(autoGrow);
       // Form có thể đã bị thay (đổi sang SMS Shipping, nhánh chưa có checklist) trước khi khung hình này chạy; focus của khối SMS do sms-form lo
-      const target = focus ? root.querySelector(`textarea[data-key="${focus.key}"][data-i="${focus.index}"]`) : root.querySelector('#f_category, #f_summary');
+      const target = !focus ? root.querySelector('#f_category, #f_summary')
+        : focus.field ? root.querySelector('#f_' + focus.field) : root.querySelector(`textarea[data-key="${focus.key}"][data-i="${focus.index}"]`);
       if (!target) return;
       target.focus();
       target.setSelectionRange(target.value.length, target.value.length);

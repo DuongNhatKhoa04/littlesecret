@@ -3,7 +3,7 @@
   'use strict';
 
   const { fillTemplate } = TW.domain.sms;
-  const { findTeam, findOption } = TW.domain.passCase;
+  const { findTeam, findTopic, findOption } = TW.domain.passCase;
   const { isBlank } = TW.domain.text;
   const PLACEHOLDER = /\{(\w+)\}/g;
   const PART_GAP = ' – ';
@@ -55,7 +55,8 @@
   }
 
   /**
-   * Người tag của team đang chọn: người ca đang trực (config) rồi tới người thêm tay (mọi ca), on = còn tick.
+   * Người tag của team đang chọn: người của lựa chọn đang chọn (topics, vd Dispute) hoặc người ca đang trực (config),
+   * rồi tới người thêm tay (mọi ca), on = còn tick.
    * @param {{ passCase: object, config: object, now: Date }} input
    * @returns {{ name: string, on: boolean, extra: boolean }[]}
    */
@@ -63,7 +64,8 @@
     const team = findTeam(passCase, config);
     const { off, extra } = passCase.tags[team.id];
     const minutes = localMinutes(now, config);
-    const shift = (team.tags || []).filter(group => inShift(group, minutes)).flatMap(group => group.names);
+    const topic = findTopic(team, passCase.topic);
+    const shift = topic ? topic.tags : (team.tags || []).filter(group => inShift(group, minutes)).flatMap(group => group.names);
     const added = extra.filter(name => !shift.includes(name));
     return [...shift, ...added].map(name => ({ name, on: !off.includes(name), extra: added.includes(name) }));
   }

@@ -102,6 +102,7 @@
 
 /* Chuyển case */
 .pass-urgent { display: inline-flex; align-items: center; gap: 8px; padding: 6px 12px; margin: 6px 0 8px; background: var(--urgent-bg); border: 1px solid var(--urgent-line); border-radius: var(--radius); cursor: pointer; }   /* nền đỏ chìm sẵn, khác hẳn ô nhập */
+.pass-topics { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 0 0 8px; }   /* lựa chọn đổi người tag (CS) */
 .pass-urgent:has(input:checked) { color: var(--err-ink); background: var(--err-bg); border-color: var(--err-ink); }
 /* Tên tiệm + ZIP, CBN + Tên + Vai trò chung 1 hàng; Vai trò giữ đủ rộng cho các nút, hẹp quá thì xuống hàng. */
 .pass-row, .contact-row { display: flex; flex-wrap: wrap; align-items: flex-end; column-gap: 12px; }   /* nhãn dài xuống dòng thì ô nhập vẫn thẳng hàng */

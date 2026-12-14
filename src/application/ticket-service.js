@@ -17,6 +17,16 @@
         if (!EDITABLE_FIELDS.includes(field)) throw new Error(`Không sửa được trường "${field}"`);
         edit(ticket => { ticket[field] = value; });
       },
+      /**
+       * Dán dòng người gọi (vd "CBN: (315) 941-7310 - Nhung - Owner"): điền Phone / Tên merchant / Vai trò / ngôn ngữ cùng lúc.
+       * Phần nào không có trong dòng thì giữ chữ đang có. Dựng lại form để ô Vai trò đổi theo, con trỏ về ô Tên merchant.
+       * @param {{ phone: string, name: string, role: string, lang: string }} caller
+       */
+      fillCaller({ phone, name, role, lang }) {
+        const values = { phone, merchant: name, role, lang: context.app.langs.includes(lang) ? lang : '' };
+        edit(ticket => { Object.entries(values).forEach(([field, value]) => { if (value) ticket[field] = value; }); },
+          { rebuild: true, focus: { field: 'merchant' } });
+      },
       setCategories(tags) { edit(ticket => { ticket.category = joinCategories(tags); }); },
       setConclusion(value) { edit(ticket => { ticket.conclusion = value; }); },
 

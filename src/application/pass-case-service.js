@@ -65,6 +65,10 @@
       setUrgent(on) {
         store.update(state => { state.passCase.urgent = on; }, {});
       },
+      /** Lựa chọn dưới GẤP (vd Dispute): đổi người tag mặc định => dựng lại form để danh sách tag đổi theo. '' = bỏ chọn. */
+      setTopic(id) {
+        store.update(state => { state.passCase.topic = id; }, { rebuild: true });
+      },
       setSwitch,
       /** Phím tắt: sang option kế tiếp. */
       cycleSwitch(id) {
