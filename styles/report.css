@@ -6,7 +6,11 @@
 .report-stats input { width: 90px; margin-left: 6px; }
 .report-kpi { margin: 0; font-weight: 600; }
 .report-title { margin: -4px 0 0; font-size: 13px; color: var(--muted); }
-.report-body progress { width: 100%; accent-color: var(--accent); }
+/* Thanh tiến độ tự vẽ: thanh mặc định của Chrome mảnh, nền gần trùng màu hộp nên khó nhìn */
+.report-body progress { width: 100%; height: 12px; flex-shrink: 0; appearance: none; -webkit-appearance: none; border: 1px solid var(--field); border-radius: 999px; background: var(--accent-soft); overflow: hidden; }
+.report-body progress::-webkit-progress-bar { background: var(--accent-soft); border-radius: 999px; }
+.report-body progress::-webkit-progress-value { background: var(--accent); border-radius: 999px; }
+.report-body progress.done::-webkit-progress-value { background: var(--ok); }   /* đạt mục tiêu ngày */
 .report-list { min-height: 80px; }
 .report-row { display: flex; align-items: center; gap: 10px; padding: 4px 0; border-bottom: 1px solid var(--line); }
 .report-text { flex: 1; min-width: 0; overflow-wrap: anywhere; }

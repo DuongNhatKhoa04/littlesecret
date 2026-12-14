@@ -103,7 +103,9 @@
         line.textContent = head + `${formatPoints(day.points)} / ${day.goal} point (${day.percent}%) · ` +
           (day.missing ? `còn ${formatPoints(day.missing)} point` : 'đạt mục tiêu ngày ✓');
       }
-      line.classList.toggle('done', !!day.goal && !day.missing);
+      const reached = !!day.goal && !day.missing;
+      line.classList.toggle('done', reached);
+      bar.classList.toggle('done', reached);
       bar.value = Math.min(100, day.percent);
     }
 
