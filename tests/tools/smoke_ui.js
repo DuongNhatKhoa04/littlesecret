@@ -661,6 +661,9 @@
     check('SMS: tin dài 2 segment => Price per SMS tự chọn $0.04, Estimate Total theo giá đó', $('#sms_segments').textContent.startsWith('180 ký tự · 2 segment') &&
       $('#sms_price').textContent === '$0.04 · tự chọn theo 2 segment × $0.02' &&
       $('#outSms').textContent.includes('Price per SMS: $0.04\nEstimate Total: $127.12'), [$('#sms_price').textContent, $('#outSms').textContent]);
+    check('SMS: khung lưu ý MMS chỉ đọc (giá, ký tự, ảnh), không có ô nhập, không vào tin nhắn',
+      $('#sms_mms').textContent === 'MMS (lưu ý)Giá $0.10Tối đa 1600 ký tựTối đa 3 hình ảnh, mỗi hình không quá 300Kb' &&
+      !$('#sms_mms').querySelector('input, textarea, button') && !$('#outSms').textContent.includes('MMS'), $('#sms_mms') && $('#sms_mms').textContent);
     type($('#sms_message'), 'x'.repeat(700));
     await settle();
     check('SMS: tin dài hơn 4 segment => vẫn tính 0.02 × segment, báo nên rút ngắn', $('#sms_price').textContent.startsWith('$0.10 · tự chọn theo 5 segment') &&

@@ -10,6 +10,12 @@
     segmentPrice: '0.02',
     maxSegments: 4,
 
+    // Khung lưu ý MMS cuối khối SMS Promotion: CHỈ ĐỂ ĐỌC, không có ô nhập, không vào tin nhắn / giá.
+    mmsNote: {
+      title: 'MMS (lưu ý)',
+      items: ['Giá $0.10', 'Tối đa 1600 ký tự', 'Tối đa 3 hình ảnh, mỗi hình không quá 300Kb']
+    },
+
     // Type Customer (chọn nhiều). {tên} = ô số sửa được trên form, `values` = số mặc định.
     // id lưu trong state => không đổi id đang có.
     customerTypes: [

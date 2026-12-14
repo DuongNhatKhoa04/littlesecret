@@ -1,4 +1,4 @@
-// src/ui/sms-form.js — Khối SMS Promotion trong form ticket: ô tick mở khối, Ngôn ngữ tin nhắn, Tên tiệm, Phone tiệm, Recipients, Type Customer (chọn nhiều, sửa số), Message, Price.
+// src/ui/sms-form.js — Khối SMS Promotion trong form ticket: ô tick mở khối, Ngôn ngữ tin nhắn, Tên tiệm, Phone tiệm, Recipients, Type Customer (chọn nhiều, sửa số), Message, Price, lưu ý MMS.
 (function (TW) {
   'use strict';
 
@@ -131,6 +131,17 @@
       return wrap;
     }
 
+    /** Lưu ý MMS: chỉ hiện chữ, không thao tác. */
+    function mmsNote() {
+      const { title, items } = context.sms.mmsNote;
+      const box = el('div', 'sms-mms');
+      box.id = 'sms_mms';
+      const list = el('ul');
+      items.forEach(item => list.append(el('li', '', item)));
+      box.append(el('b', '', title), list);
+      return box;
+    }
+
     function languageField() {
       return field('language', choiceGroup({
         name: 'smsLang', value: session.sms().lang,
@@ -153,7 +164,7 @@
       const message = messageInput();
       fields = el('div', 'sms-fields');
       fields.hidden = !session.sms().enabled;
-      fields.append(languageField(), textField('shop'), textField('shopPhone', { inputMode: 'tel', format: maskPhone }), textField('recipients', { inputMode: 'numeric' }), customerTypesField(), message, priceField());
+      fields.append(languageField(), textField('shop'), textField('shopPhone', { inputMode: 'tel', format: maskPhone }), textField('recipients', { inputMode: 'numeric' }), customerTypesField(), message, priceField(), mmsNote());
       const box = el('div', 'sec sms-box');
       box.append(toggle(), fields);
       // Giữ sẵn ô Message: tới lúc frame chạy, khu Nhập có thể đã đổi sang form khác

@@ -2,6 +2,10 @@
 
 Mỗi lần tăng `version` trong `config/app.js` thì thêm 1 dòng ở đầu ngày tương ứng: version · đổi gì (người dùng thấy gì) · mục REQUIREMENTS liên quan. Bản cũ hơn 2026-11-12 chưa ghi version, tóm tắt theo commit.
 
+## 2026-12-14
+
+- `v2026-12-14.1` · SMS Promotion: thêm khung **lưu ý MMS** dưới Price (chỉ đọc): giá $0.10, tối đa 1600 ký tự, tối đa 3 hình ảnh, mỗi hình không quá 300Kb. Không đổi tin nhắn / giá. §16.1
+
 ## 2026-12-12
 
 - `v2026-12-12.1` · **Chuyển case → Sales** giống hệt MKT: trường (thêm Link Lead, Issue có dán ảnh; bỏ Note), bắt buộc (CBN, Tên người liên hệ, Link Lead, Tên tiệm, ZIP, MID, Issue), mẫu tin (`Link Lead:` đầu tin, `CBN: Phone - Tên - Vai trò`, Issue, `Thanks team !`). Group Telegram và tag Sales giữ nguyên. §22.1, §22.2

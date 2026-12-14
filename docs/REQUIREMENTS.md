@@ -400,6 +400,7 @@ Khối tùy chọn ở cuối form `Viết ticket` → `Hỗ trợ merchant` (c�
 | **Type Customer** | Chọn nhiều. Mỗi lựa chọn là 1 ô tick kèm ô số sửa được, vd `Last Visit <= [365]`, `Last Visit >= [90]`, `Times visit between [1] - [10000]`; `All customers` chỉ có ô tick, không có ô số. Danh sách + số mặc định ở `config/sms/promotion.js`. Thêm điều kiện khác bằng `+ Thêm option` (ô text tự gõ, có ×; Enter thêm option mới, Backspace ở ô trống xóa option). Option tự thêm chỉ thuộc promotion đang soạn, không thành lựa chọn cố định. Có ảnh như mục ticket (§10): nút `+ Thêm ảnh (Ctrl+V)`, ô dán ảnh, kéo thả; Ctrl+V ảnh khi đang đứng trong khối Type Customer cũng vào đây. |
 | **Message** | Ô nhập nhiều dòng. Không tự viết hoa. |
 | **Price per SMS** | **Tự chọn, không sửa tay**: `0.02` × số segment của tin khách nhận (§16.4): 1 = `0.02`, 2 = `0.04`, 3 = `0.06`, 4 = `0.08`, 5 = `0.10`… Form hiện `$0.04 · tự chọn theo 2 segment × $0.02`, đổi ngay khi sửa Tên tiệm / Phone tiệm / Message. Dài hơn 4 segment: vẫn tính tiếp, thêm ` · tin dài hơn 4 segment, nên rút ngắn Message` và tô màu cảnh báo. Giá chọn tay lưu từ bản trước bị bỏ qua. |
+| **Lưu ý MMS** | Khung chữ ngay dưới Price (từ `v2026-12-14.1`), **chỉ để đọc, không thao tác**: `MMS (lưu ý)` · `Giá $0.10` · `Tối đa 1600 ký tự` · `Tối đa 3 hình ảnh, mỗi hình không quá 300Kb`. Không vào tin nhắn, không đổi giá. Câu chữ ở `mmsNote` trong `config/sms/promotion.js`. |
 
 ### 16.2 Tin nhắn (output)
 
