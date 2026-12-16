@@ -1,5 +1,5 @@
 // src/domain/ticket-points.js — Ước tính point cuối tháng từ file CSV xuất từ ticket system: point = số sau # ở cột Type.
-// Outcome có quy tắc chia điểm (vd "Completed by 2 staffs #2": × 1.5, Resolved By là mình => 70%, người khác => 60%) => point × hệ số. Outcome lạ khác chưa có quy tắc
+// Outcome có quy tắc chia điểm (vd "Completed by 2 staffs #2": × 1.3, Resolved By là mình => 70%, người khác => 60%) => point × hệ số. Outcome lạ khác chưa có quy tắc
 // => vẫn cộng point theo Type, liệt kê riêng để tự đối chiếu: tổng chỉ là ước tính.
 (function (TW) {
   'use strict';
@@ -27,7 +27,7 @@
     return index < 0 ? null : { index, at: Object.fromEntries(Object.entries(columns).map(([key, name]) => [key, rows[index].indexOf(name)])) };
   }
 
-  /** toFixed(6) trước: 0.5 × 1.05 = 0.52499999… vẫn phải tròn thành 0.53. */
+  /** toFixed(6) trước: 1.5 × 0.91 = 1.36499999… vẫn phải tròn thành 1.37. */
   const round2 = (value) => Math.round(Number(value.toFixed(6)) * 100) / 100;
   const sum = (items, field = 'point') => round2(items.reduce((total, item) => total + item[field], 0));
 

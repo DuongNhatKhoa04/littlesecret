@@ -100,16 +100,16 @@
     $('#pointsFile').dispatchEvent(new Event('change'));
     await until(() => !!$('.points-total'), 3000);
     const pointsNotes = () => $$('.points-section p').map(node => node.textContent);
-    check('Tính point từ file CSV (menu Khác): chưa nhập Tên tech => 2 staffs × 1.5 × 60%, có nhắc nhập tên; Outcome lạ tách riêng', $('#pointsDlg').open &&
-      $('.points-total').textContent.startsWith('5.4 point · 4 ticket · tháng 11/2026') &&
-      pointsNotes().includes('1 case (mình close 0) · point Type 1 → tính 0.9 point (đã cộng vào tổng).') &&
+    check('Tính point từ file CSV (menu Khác): chưa nhập Tên tech => 2 staffs × 1.3 × 60%, có nhắc nhập tên; Outcome lạ tách riêng', $('#pointsDlg').open &&
+      $('.points-total').textContent.startsWith('5.28 point · 4 ticket · tháng 11/2026') &&
+      pointsNotes().includes('1 case (mình close 0) · point Type 1 → tính 0.78 point (đã cộng vào tổng).') &&
       pointsNotes().some(text => text.startsWith('Chưa nhập Tên tech')) &&
-      pointsNotes().some(text => text.startsWith('1 case · 1 point') && text.includes('Bỏ hẳn nhóm này: 4.4 point')),
+      pointsNotes().some(text => text.startsWith('1 case · 1 point') && text.includes('Bỏ hẳn nhóm này: 4.28 point')),
       [$('.points-total') && $('.points-total').textContent, pointsNotes()]);
     type($('#pointsTech'), 'Ryan Duong');
-    await until(() => $('.points-total').textContent.startsWith('5.55 point'), 3000);
-    check('Tính point từ file CSV: nhập Tên tech Ryan Duong => case Resolved By Ryan Duong (Tech) là mình close × 1.05, lưu tên trên máy',
-      $('.points-total').textContent.startsWith('5.55 point') && pointsNotes().includes('1 case (mình close 1) · point Type 1 → tính 1.05 point (đã cộng vào tổng).') &&
+    await until(() => $('.points-total').textContent.startsWith('5.41 point'), 3000);
+    check('Tính point từ file CSV: nhập Tên tech Ryan Duong => case Resolved By Ryan Duong (Tech) là mình close × 0.91, lưu tên trên máy',
+      $('.points-total').textContent.startsWith('5.41 point') && pointsNotes().includes('1 case (mình close 1) · point Type 1 → tính 0.91 point (đã cộng vào tổng).') &&
       !pointsNotes().some(text => text.startsWith('Chưa nhập Tên tech')) && localStorage.getItem('ticketWriter.techName.v1') === '"Ryan Duong"',
       [$('.points-total').textContent, pointsNotes(), localStorage.getItem('ticketWriter.techName.v1')]);
     $('#pointsClose').click();
@@ -858,21 +858,21 @@
       key($('#reportLink'), { key: '2', altKey: true });
       await until(() => $$('#reportList .report-row').length === rowsBefore + 2, 3000);
       const twoStaffRow = () => $('#reportList .report-row');   // mới nhất đầu
-      check('Report: chọn 2 staff · mình close rồi Alt+2 => dòng 1 × 1.5 × 70% = 1.05, lưu xong về 1 staff',
-        twoStaffRow().querySelector('b').textContent === '1.05' && twoStaffRow().querySelector('select').value === 'close' && staffButton('1 staff').getAttribute('aria-pressed') === 'true',
+      check('Report: chọn 2 staff · mình close rồi Alt+2 => dòng 1 × 1.3 × 70% = 0.91, lưu xong về 1 staff',
+        twoStaffRow().querySelector('b').textContent === '0.91' && twoStaffRow().querySelector('select').value === 'close' && staffButton('1 staff').getAttribute('aria-pressed') === 'true',
         [twoStaffRow().querySelector('b').textContent, twoStaffRow().querySelector('select').value]);
       const pick = twoStaffRow().querySelector('select');
       pick.value = 'help';
       pick.dispatchEvent(new Event('change'));
-      await until(() => twoStaffRow().querySelector('b').textContent === '0.9', 3000);
-      check('Report: đổi dòng sang người khác close => 1 × 1.5 × 60% = 0.9, tổng tháng cộng point đã nhân',
-        twoStaffRow().querySelector('b').textContent === '0.9' && $('#reportSummary').textContent.startsWith('2 ticket · 1.9 point'), [twoStaffRow().querySelector('b').textContent, $('#reportSummary').textContent]);
+      await until(() => twoStaffRow().querySelector('b').textContent === '0.78', 3000);
+      check('Report: đổi dòng sang người khác close => 1 × 1.3 × 60% = 0.78, tổng tháng cộng point đã nhân',
+        twoStaffRow().querySelector('b').textContent === '0.78' && $('#reportSummary').textContent.startsWith('2 ticket · 1.78 point'), [twoStaffRow().querySelector('b').textContent, $('#reportSummary').textContent]);
       const pointPick = twoStaffRow().querySelector('.report-point-pick');
       pointPick.value = '2';
       pointPick.dispatchEvent(new Event('change'));
-      await until(() => twoStaffRow().querySelector('b').textContent === '1.8', 3000);
-      check('Report: sửa point gốc trên dòng 1 → 2 (vẫn 2 staff người khác close) => 2 × 1.5 × 60% = 1.8',
-        twoStaffRow().querySelector('b').textContent === '1.8' && twoStaffRow().querySelector('.report-point-pick').value === '2' && twoStaffRow().querySelector('.report-staff-pick').value === 'help',
+      await until(() => twoStaffRow().querySelector('b').textContent === '1.56', 3000);
+      check('Report: sửa point gốc trên dòng 1 → 2 (vẫn 2 staff người khác close) => 2 × 1.3 × 60% = 1.56',
+        twoStaffRow().querySelector('b').textContent === '1.56' && twoStaffRow().querySelector('.report-point-pick').value === '2' && twoStaffRow().querySelector('.report-staff-pick').value === 'help',
         [twoStaffRow().querySelector('b').textContent, twoStaffRow().querySelector('.report-point-pick').value]);
       const backupClicks = [];
       HTMLAnchorElement.prototype.click = function () { backupClicks.push(this.download); };

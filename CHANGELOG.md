@@ -4,6 +4,7 @@ Mỗi lần tăng `version` trong `config/app.js` thì thêm 1 dòng ở đầu 
 
 ## 2026-12-16
 
+- `v2026-12-16.5` · Sửa hệ số **2 staff** theo manager: point × **1.3** (không phải 1.5), rồi mình close 70% (1 → 0.91), người khác close 60% (1 → 0.78). Áp dụng cho cả Ticket report và Tính point từ file CSV; dữ liệu report đã ghi tự tính lại, không cần sửa. §25.1, §26
 - `v2026-12-16.4` · **Tính point từ file CSV**: case `2 staffs` tính như Ticket report: point Type × 1.5, Resolved By là mình × 70% (1.05), người khác × 60% (0.9). Thêm ô **Tên tech của bạn** (vd Ryan Duong, lưu trên máy, gõ là tính lại); bảng case chia điểm có cột Resolved By / Ai close. File cần thêm cột `Resolved By`. §26
 - `v2026-12-16.3` · Ticket report: mỗi dòng có ô **point gốc** để sửa khi lỡ chọn sai (giữ 2 staff, tính lại tổng ngay). Sửa làm tròn: 0.5 × 1.5 × 70% hiện 0.53 (trước hiện 0.52). §25.1
 - `v2026-12-16.2` · Ticket report: **Nhập file report** giờ đánh dấu 2 staff cho dòng đã có trên máy mà chưa đánh dấu (dòng đã chọn trên máy thì giữ); báo `Đánh dấu 2 staff n ticket.`. §25.1

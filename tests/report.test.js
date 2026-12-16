@@ -71,7 +71,7 @@
     assert(await result.service.downloadHtml('2026-08'));
   });
 
-  test('report: 2 staff = point × 1.5, người close 70%, người khác close 60%; đổi được trên dòng đã ghi; staff lạ bị bỏ', async () => {
+  test('report: 2 staff = point × 1.3, người close 70%, người khác close 60%; đổi được trên dòng đã ghi; staff lạ bị bỏ', async () => {
     const rule = config.twoStaff;
     const { service, ...rest } = setup(null);
     service.add({ link: 'a', point: 1, staff: 'close' });
@@ -80,28 +80,28 @@
     service.setPlan('2026-12', { target: 10, workingDays: 2 });
     const month = saved(rest).months['2026-12'];
     assertEqual(month.entries.map(e => e.staff), ['close', 'help', undefined]);
-    assertEqual(month.entries.map(e => Math.round(R.entryPoints(e, rule) * 100) / 100), [1.05, 1.8, 1]);
-    assertEqual(R.summarizeMonth(month, rule).points, 3.85);
+    assertEqual(month.entries.map(e => Math.round(R.entryPoints(e, rule) * 100) / 100), [0.91, 1.56, 1]);
+    assertEqual(R.summarizeMonth(month, rule).points, 3.47);
     assertEqual(R.summarizeMonth(month).points, 4);   // không có rule => point gốc
-    assertEqual(R.summarizeDay(month, new Date(2026, 11, 15), rule).points, 3.85);
+    assertEqual(R.summarizeDay(month, new Date(2026, 11, 15), rule).points, 3.47);
     service.setStaff('2026-12', month.entries[2].at, 'close');
     service.setStaff('2026-12', month.entries[0].at, '');
     const after = saved(rest).months['2026-12'];
-    assertEqual([after.entries[0].staff, after.entries[2].staff, R.summarizeMonth(after, rule).points], [undefined, 'close', 3.85]);
+    assertEqual([after.entries[0].staff, after.entries[2].staff, R.summarizeMonth(after, rule).points], [undefined, 'close', 3.47]);
     const { html } = buildReportHtml({ month: '2026-12', data: after, twoStaff: rule });
-    assert(html.includes('<td>1.8<div class="note">2 staff · người khác close (2 × 1.5 × 60%)</div></td>') && html.includes('<b>3.85</b>'), html);
+    assert(html.includes('<td>1.56<div class="note">2 staff · người khác close (2 × 1.3 × 60%)</div></td>') && html.includes('<b>3.47</b>'), html);
   });
 
-  test('report: sửa point gốc của dòng đã ghi (giữ 2 staff); point lạ thì giữ; 0.5 × 1.5 × 70% làm tròn 0.53', () => {
+  test('report: sửa point gốc của dòng đã ghi (giữ 2 staff); point lạ thì giữ; 0.5 × 1.3 × 70% làm tròn 0.46', () => {
     const { service, ...rest } = setup(null);
     service.add({ link: 'a', point: 0.5, staff: 'close' });
     const at = saved(rest).months['2026-12'].entries[0].at;
-    assertEqual(R.summarizeMonth(saved(rest).months['2026-12'], config.twoStaff).points, 0.53);
+    assertEqual(R.summarizeMonth(saved(rest).months['2026-12'], config.twoStaff).points, 0.46);
     service.setPoint('2026-12', at, 2);
     service.setPoint('2026-12', at, -1);
     const entry = saved(rest).months['2026-12'].entries[0];
-    assertEqual([entry.point, entry.staff, R.summarizeMonth(saved(rest).months['2026-12'], config.twoStaff).points], [2, 'close', 2.1]);
-    assertEqual([TW.domain.ticketReportHtml.formatPoints(1.5 * 1.5 * 0.7), R.roundPoints(0.1 + 0.2)], ['1.58', 0.3]);
+    assertEqual([entry.point, entry.staff, R.summarizeMonth(saved(rest).months['2026-12'], config.twoStaff).points], [2, 'close', 1.82]);
+    assertEqual([TW.domain.ticketReportHtml.formatPoints(0.5 * 1.3 * 0.7), R.roundPoints(0.1 + 0.2)], ['0.46', 0.3]);
   });
 
   test('report: nhập file có đánh dấu 2 staff => dòng đã có trên máy chưa đánh dấu thì nhận staff; đã chọn trên máy thì giữ', () => {

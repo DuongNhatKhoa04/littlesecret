@@ -27,7 +27,7 @@
     return monthKey(new Date(year, month - 1 + delta, 1));
   }
 
-  /** Làm tròn 2 số lẻ. toFixed(6) trước: 0.5 × 1.5 × 0.7 tính ra 0.52499999… phải thành 0.53, không phải 0.52. */
+  /** Làm tròn 2 số lẻ. toFixed(6) trước: 0.5 × 1.3 × 0.7 tính ra 0.45499999… phải thành 0.46, không phải 0.45. */
   const roundPoints = (value) => Math.round(Number(value.toFixed(6)) * 100) / 100;
   const cleanText = (value, max) => (typeof value === 'string' ? value.trim().slice(0, max) : '');
 

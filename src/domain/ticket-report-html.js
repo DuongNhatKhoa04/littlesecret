@@ -31,7 +31,7 @@ table{width:100%;border-collapse:collapse;margin-top:16px}td,th{padding:6px 8px;
     return isSafeLink(link) ? `<a href="${escapeHtml(link)}" target="_blank" rel="noopener noreferrer">${text}</a>` : text;
   }
 
-  /** Dòng 2 staff: point tính + dưới ghi `2 staff · … (point gốc × 1.5 × 70%)`. */
+  /** Dòng 2 staff: point tính + dưới ghi `2 staff · … (point gốc × 1.3 × 70%)`. */
   function pointCell(entry, rule) {
     if (!entry.staff || !rule) return formatPoints(entry.point);
     const detail = `${rule.labels[entry.staff]} (${formatPoints(entry.point)} × ${rule.multiplier} × ${Math.round(rule.shares[entry.staff] * 100)}%)`;

@@ -5,7 +5,7 @@
   const { setApp } = registry;
 
   setApp({
-    version: 'v2026-12-16.4',      // hiện cuối menu Khác để biết đang mở đúng bản mới
+    version: 'v2026-12-16.5',      // hiện cuối menu Khác để biết đang mở đúng bản mới
     autoCapitalize: true,         // tự viết hoa chữ cái đầu mỗi dòng (bỏ qua link, email, tên file, chữ như iPhone)
     debounceMs: 400,              // độ trễ cập nhật Kết quả (ms)
     offlineTiers: ['0.5', '1', '1.5', '2', '2.5', '3'],   // Tier trong hộp Lưu ticket ra file (chọn 1, bắt buộc)
@@ -105,7 +105,7 @@
       columns: { id: 'ID', name: 'Name', type: 'Type', outcome: 'Outcome', resolvedAt: 'Resolved At', resolvedBy: 'Resolved By' },
       normalOutcome: 'Completed',
       outcomeShares: [
-        { match: '2 staffs', multiplier: 1.5, closeShare: 0.7, helpShare: 0.6 }   // "Completed by 2 staffs #2": close 1.05, người khác 0.9
+        { match: '2 staffs', multiplier: 1.3, closeShare: 0.7, helpShare: 0.6 }   // "Completed by 2 staffs #2": close 0.91, người khác 0.78 (giống report.twoStaff ở config/personal.js)
       ]
     },
 

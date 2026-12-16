@@ -43,13 +43,13 @@
   const ROLE_LABELS = { close: 'Mình close', help: 'Người khác close' };
 
   /**
-   * Case chia điểm theo Outcome (vd Completed by 2 staffs #2 => × 1.5 × 70% nếu Resolved By là mình, × 60% nếu người khác):
+   * Case chia điểm theo Outcome (vd Completed by 2 staffs #2 => × 1.3 × 70% nếu Resolved By là mình, × 60% nếu người khác):
    * tổng đã tính theo hệ số, liệt kê để đối chiếu. Chưa nhập tên tech => mọi case tính như người khác close.
    */
   function sharedSection(shared, techName) {
     const note = el('p', 'status', `${shared.count} case (mình close ${shared.closed}) · point Type ${formatPoint(shared.typeTotal)} → tính ${formatPoint(shared.total)} point (đã cộng vào tổng).`);
     const children = [note];
-    if (!techName) children.push(el('p', 'warn', 'Chưa nhập Tên tech: đang tính mọi case như người khác close. Nhập tên (vd Ryan Duong) để case mình close được × 1.05.'));
+    if (!techName) children.push(el('p', 'warn', 'Chưa nhập Tên tech: đang tính mọi case như người khác close. Nhập tên (vd Ryan Duong) để case mình close được tính 70% thay vì 60%.'));
     const rows = shared.items.map(ticket => [ticket.id, ticket.name, ticket.type, formatPoint(ticket.typePoint), ticket.resolvedBy, ROLE_LABELS[ticket.role],
       '× ' + formatPoint(ticket.share), formatPoint(ticket.point), ticket.outcome]);
     children.push(table(['ID', 'Tên', 'Type', 'Point Type', 'Resolved By', 'Ai close', 'Hệ số', 'Point tính', 'Outcome'], rows));
