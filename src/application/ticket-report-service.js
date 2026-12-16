@@ -100,6 +100,8 @@
       },
       /** Đổi dòng đã ghi thành 1 staff ('') / 2 staff close / help (chỉ tháng chưa nén). */
       setStaff: (month, at, staff) => !(month in report.archived) && commit(R.setEntryStaff(report, { month, at, staff })),
+      /** Sửa point gốc của dòng đã ghi (chỉ tháng chưa nén). */
+      setPoint: (month, at, point) => !(month in report.archived) && commit(R.setEntryPoint(report, { month, at, point })),
       remove: (month, at) => !(month in report.archived) && commit(R.removeEntry(report, { month, at })),
       /** Target / số ngày làm của 1 tháng (chỉ tháng chưa nén). @param {{ target?: number, workingDays?: number }} plan */
       setPlan: (month, plan) => !(month in report.archived) && commit(R.setPlan(report, { month, ...plan })),

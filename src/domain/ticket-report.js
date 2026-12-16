@@ -27,7 +27,8 @@
     return monthKey(new Date(year, month - 1 + delta, 1));
   }
 
-  const roundPoints = (value) => Math.round(value * 100) / 100;
+  /** Làm tròn 2 số lẻ. toFixed(6) trước: 0.5 × 1.5 × 0.7 tính ra 0.52499999… phải thành 0.53, không phải 0.52. */
+  const roundPoints = (value) => Math.round(Number(value.toFixed(6)) * 100) / 100;
   const cleanText = (value, max) => (typeof value === 'string' ? value.trim().slice(0, max) : '');
 
   const withStaff = (entry, staff) => {
@@ -79,6 +80,10 @@
   function addEntry(report, { month, link, point, at, title, note, staff }) {
     return withMonth(report, month, data => ({ ...data, entries: [...data.entries, toEntry({ link, point, at, title, note, staff })] }));
   }
+
+  /** Sửa point gốc của 1 dòng (theo giờ ghi) khi lỡ chọn sai. Point không hợp lệ => giữ nguyên. */
+  const setEntryPoint = (report, { month, at, point }) => (!isNumber(point) ? report : withMonth(report, month, data =>
+    ({ ...data, entries: data.entries.map(entry => (entry.at === at ? { ...entry, point } : entry)) })));
 
   /** Đổi 1 dòng (theo giờ ghi) thành 1 staff ('') / 2 staff mình close / người khác close. */
   const setEntryStaff = (report, { month, at, staff }) => withMonth(report, month, data =>
@@ -157,7 +162,7 @@
   const listMonths = (report, current) => [...new Set([current, ...Object.keys(report.months), ...Object.keys(report.archived)])].sort().reverse();
 
   TW.domain.ticketReport = {
-    monthKey, shiftMonth, sanitizeReport, sanitizeMonth, emptyMonth, addEntry, removeEntry, setEntryStaff, setPlan, markExported, hasLink,
-    entryPoints, summarizeMonth, summarizeDay, monthsToArchive, unexportedPastMonths, archiveMonth, listMonths
+    monthKey, shiftMonth, sanitizeReport, sanitizeMonth, emptyMonth, addEntry, removeEntry, setEntryStaff, setEntryPoint, setPlan, markExported, hasLink,
+    entryPoints, roundPoints, summarizeMonth, summarizeDay, monthsToArchive, unexportedPastMonths, archiveMonth, listMonths
   };
 })(window.TW);

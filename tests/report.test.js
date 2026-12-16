@@ -92,6 +92,18 @@
     assert(html.includes('<td>1.8<div class="note">2 staff · người khác close (2 × 1.5 × 60%)</div></td>') && html.includes('<b>3.85</b>'), html);
   });
 
+  test('report: sửa point gốc của dòng đã ghi (giữ 2 staff); point lạ thì giữ; 0.5 × 1.5 × 70% làm tròn 0.53', () => {
+    const { service, ...rest } = setup(null);
+    service.add({ link: 'a', point: 0.5, staff: 'close' });
+    const at = saved(rest).months['2026-12'].entries[0].at;
+    assertEqual(R.summarizeMonth(saved(rest).months['2026-12'], config.twoStaff).points, 0.53);
+    service.setPoint('2026-12', at, 2);
+    service.setPoint('2026-12', at, -1);
+    const entry = saved(rest).months['2026-12'].entries[0];
+    assertEqual([entry.point, entry.staff, R.summarizeMonth(saved(rest).months['2026-12'], config.twoStaff).points], [2, 'close', 2.1]);
+    assertEqual([TW.domain.ticketReportHtml.formatPoints(1.5 * 1.5 * 0.7), R.roundPoints(0.1 + 0.2)], ['1.58', 0.3]);
+  });
+
   test('report: nhập file có đánh dấu 2 staff => dòng đã có trên máy chưa đánh dấu thì nhận staff; đã chọn trên máy thì giữ', () => {
     const entry = (at, staff) => ({ link: 'l' + at, point: 1, at, ...(staff ? { staff } : {}) });
     const month = (entries) => ({ months: { '2026-12': { target: 0, workingDays: 0, entries, exported: false } }, archived: {}, backupDay: '' });

@@ -23,7 +23,7 @@ PERSONAL_BLOCK = re.compile(r"[ \t]*<!-- personal -->.*?<!-- /personal -->[ \t]*
 # Trong file JS dùng chung: đoạn chỉ bản cá nhân có, nằm giữa 2 dòng comment này (bản team cắt bỏ trước khi gộp)
 PERSONAL_JS = re.compile(r"[ \t]*// personal:start[^\n]*\n.*?[ \t]*// personal:end[^\n]*\n", re.S)
 # Bản team không được còn chữ nào trong số này (tên hàm / id / selector của tính năng cá nhân); còn thì dừng, không ra file
-TEAM_FORBIDDEN = ["personal", "ticketReport", "reportDialog", "reportService", "textPacker", "reportDlg", "reportBtn",
+TEAM_FORBIDDEN = ["personal", "ticketReport", "reportDialog", "reportRow", "reportService", "textPacker", "reportDlg", "reportBtn",
                   "ticket-report", "report-body", "react-select", "zipPattern", "leadZip", "shopInfoFields"]
 
 STYLE_TAG = re.compile(r'<link rel="stylesheet" href="([^"]+)">\n?')

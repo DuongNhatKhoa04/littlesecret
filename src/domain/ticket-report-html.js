@@ -2,13 +2,13 @@
 (function (TW) {
   'use strict';
 
-  const { summarizeMonth, entryPoints } = TW.domain.ticketReport;
+  const { summarizeMonth, entryPoints, roundPoints } = TW.domain.ticketReport;
 
   const SAFE_LINK = /^https?:\/\//i;   // link khác (vd javascript:) chỉ in chữ, không thành link bấm được
   const ESCAPES = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };
   const escapeHtml = (text) => String(text).replace(/[&<>"']/g, char => ESCAPES[char]);
   const pad = (value) => String(value).padStart(2, '0');
-  const formatPoints = (value) => String(Math.round(value * 100) / 100);
+  const formatPoints = (value) => String(roundPoints(value));
 
   const STYLE = `body{font:14px/1.5 system-ui,"Segoe UI",sans-serif;margin:24px auto;max-width:900px;padding:0 16px;color:#1b2430}
 h1{margin:0 0 16px}.cards{display:flex;gap:12px;flex-wrap:wrap}.card{flex:1;min-width:140px;padding:12px 16px;border:1px solid #d9dee5;border-radius:10px}

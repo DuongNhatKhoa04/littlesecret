@@ -25,6 +25,7 @@
     let pastedTitle = '';   // tiêu đề trang đi kèm link khi dán (copy từ thanh địa chỉ Chrome / Edge)
     let staff = '';         // ticket sắp lưu: '' = 1 staff, close / help = 2 staff; lưu xong về 1 staff
     const staffOptions = Object.entries(twoStaff.labels).map(([id, label]) => ({ id, label }));
+    const entryRow = TW.ui.reportRow.createReportRow({ reportService, points, twoStaff, onChange: () => render() });
 
     function renderStaff() {
       $('#reportStaff').replaceChildren(segmented({ options: staffOptions, value: staff, ariaLabel: 'Số staff của ticket sắp lưu',
@@ -74,33 +75,6 @@
       flash($('#reportStatus'), `Đã ghi ${saved} point ✓`);
       shownMonth = reportService.current();
       render();
-    }
-
-    /** Đổi 1 staff / 2 staff ngay trên dòng (vd nhập file cũ chưa đánh dấu). Tháng đã nén: chỉ chữ. */
-    function staffCell(month, entry, editable) {
-      const current = entry.staff || '';
-      if (!editable) return el('span', 'status', current ? twoStaff.labels[current] : '');
-      const select = el('select', 'report-staff-pick');
-      select.setAttribute('aria-label', 'Số staff');
-      staffOptions.forEach(({ id, label }) => { const option = el('option', '', label); option.value = id; select.append(option); });
-      select.value = current;
-      select.addEventListener('change', () => { reportService.setStaff(month, entry.at, select.value); render(); });
-      return select;
-    }
-
-    function entryRow(month, entry, editable) {
-      const at = new Date(entry.at);
-      const row = el('div', 'report-row');
-      const anchor = el('a', '', entry.title || entry.link);
-      if (isSafeLink(entry.link)) Object.assign(anchor, { href: entry.link, target: '_blank', rel: 'noopener noreferrer', title: entry.link });
-      const text = el('div', 'report-text');
-      text.append(anchor);
-      if (entry.note) text.append(el('div', 'report-note', entry.note));
-      const total = el('b', '', formatPoints(entryPoints(entry, twoStaff)));
-      if (entry.staff) total.title = `${formatPoints(entry.point)} × ${twoStaff.multiplier} × ${Math.round(twoStaff.shares[entry.staff] * 100)}%`;
-      row.append(el('span', 'status', `${pad(at.getDate())}/${pad(at.getMonth() + 1)} ${pad(at.getHours())}:${pad(at.getMinutes())}`), text, staffCell(month, entry, editable), total);
-      if (editable) row.append(button('del', '×', { title: 'Xóa dòng này', onClick: () => { if (confirm(`Xóa ${entry.title || entry.link}?`)) { reportService.remove(month, entry.at); render(); } } }));
-      return row;
     }
 
     /** Dòng KPI: cần target + số ngày làm mới tính được. */

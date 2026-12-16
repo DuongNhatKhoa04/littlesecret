@@ -859,6 +859,13 @@
       await until(() => twoStaffRow().querySelector('b').textContent === '0.9', 3000);
       check('Report: đổi dòng sang người khác close => 1 × 1.5 × 60% = 0.9, tổng tháng cộng point đã nhân',
         twoStaffRow().querySelector('b').textContent === '0.9' && $('#reportSummary').textContent.startsWith('2 ticket · 1.9 point'), [twoStaffRow().querySelector('b').textContent, $('#reportSummary').textContent]);
+      const pointPick = twoStaffRow().querySelector('.report-point-pick');
+      pointPick.value = '2';
+      pointPick.dispatchEvent(new Event('change'));
+      await until(() => twoStaffRow().querySelector('b').textContent === '1.8', 3000);
+      check('Report: sửa point gốc trên dòng 1 → 2 (vẫn 2 staff người khác close) => 2 × 1.5 × 60% = 1.8',
+        twoStaffRow().querySelector('b').textContent === '1.8' && twoStaffRow().querySelector('.report-point-pick').value === '2' && twoStaffRow().querySelector('.report-staff-pick').value === 'help',
+        [twoStaffRow().querySelector('b').textContent, twoStaffRow().querySelector('.report-point-pick').value]);
       const backupClicks = [];
       HTMLAnchorElement.prototype.click = function () { backupClicks.push(this.download); };
       $('#reportBackup').click();
