@@ -1,5 +1,5 @@
 // src/domain/ticket-points.js — Ước tính point cuối tháng từ file CSV xuất từ ticket system: point = số sau # ở cột Type.
-// Outcome có quy tắc chia điểm (vd "Completed by 2 staffs #2": người resolve được 0.6) => point × hệ số. Outcome lạ khác chưa có quy tắc
+// Outcome có quy tắc chia điểm (vd "Completed by 2 staffs #2": × 1.5, Resolved By là mình => 70%, người khác => 60%) => point × hệ số. Outcome lạ khác chưa có quy tắc
 // => vẫn cộng point theo Type, liệt kê riêng để tự đối chiếu: tổng chỉ là ước tính.
 (function (TW) {
   'use strict';
@@ -27,13 +27,23 @@
     return index < 0 ? null : { index, at: Object.fromEntries(Object.entries(columns).map(([key, name]) => [key, rows[index].indexOf(name)])) };
   }
 
-  const round2 = (value) => Math.round(value * 100) / 100;
+  /** toFixed(6) trước: 0.5 × 1.05 = 0.52499999… vẫn phải tròn thành 0.53. */
+  const round2 = (value) => Math.round(Number(value.toFixed(6)) * 100) / 100;
   const sum = (items, field = 'point') => round2(items.reduce((total, item) => total + item[field], 0));
 
-  /** Hệ số chia điểm theo Outcome: quy tắc đầu tiên có chữ match (không phân biệt hoa thường) nằm trong Outcome. null = không có quy tắc. */
-  function shareOf(outcome, rules) {
+  /** "Ryan Duong (Tech)" / " ryan  duong " => "ryan duong": bỏ phần trong ngoặc, khoảng trắng thừa, hoa thường. */
+  const techKey = (name) => name.replace(/\([^)]*\)/g, ' ').replace(/\s+/g, ' ').trim().toLowerCase();
+
+  /**
+   * Case chia điểm theo Outcome: quy tắc đầu tiên có chữ match (không phân biệt hoa thường) nằm trong Outcome.
+   * Resolved By trùng tên tech => close (closeShare), khác / chưa nhập tên => help (helpShare). null = không có quy tắc.
+   * @returns {{ share: number, role: 'close'|'help' } | null}
+   */
+  function shareOf({ outcome, resolvedBy, techName }, rules) {
     const rule = (rules || []).find(item => outcome.toLowerCase().includes(item.match.toLowerCase()));
-    return rule ? rule.share : null;
+    if (!rule) return null;
+    const role = techName && techKey(resolvedBy) === techKey(techName) ? 'close' : 'help';
+    return { role, share: round2(rule.multiplier * (role === 'close' ? rule.closeShare : rule.helpShare)) };
   }
 
   function groupByType(tickets) {
@@ -41,7 +51,7 @@
     tickets.forEach(ticket => {
       const group = groups.get(ticket.type) || { type: ticket.type, point: ticket.typePoint, count: 0, total: 0 };
       group.count += 1;
-      group.total = Math.round((group.total + ticket.point) * 100) / 100;
+      group.total = round2(group.total + ticket.point);
       groups.set(ticket.type, group);
     });
     return [...groups.values()].sort((a, b) => b.total - a.total || a.type.localeCompare(b.type));
@@ -50,7 +60,7 @@
   function groupByPoint(tickets) {
     const counts = new Map();
     tickets.forEach(ticket => counts.set(ticket.point, (counts.get(ticket.point) || 0) + 1));
-    return [...counts.entries()].sort((a, b) => a[0] - b[0]).map(([point, count]) => ({ point, count, total: Math.round(point * count * 100) / 100 }));
+    return [...counts.entries()].sort((a, b) => a[0] - b[0]).map(([point, count]) => ({ point, count, total: round2(point * count) }));
   }
 
   /**
@@ -64,27 +74,30 @@
     const total = sum(pointed);
     return {
       month, tickets: tickets.length, total, byPoint: groupByPoint(pointed), byType: groupByType(pointed),
-      shared: { count: shared.length, typeTotal: sum(shared, 'typePoint'), total: sum(shared), items: shared },
+      shared: { count: shared.length, closed: shared.filter(ticket => ticket.role === 'close').length, typeTotal: sum(shared, 'typePoint'), total: sum(shared), items: shared },
       special: { count: special.length, total: sum(special), withoutTotal: round2(total - sum(special)), items: special },
       noPoint: tickets.filter(ticket => ticket.point === null)
     };
   }
 
   /**
-   * @param {{ rows: string[][], config: { columns: object, normalOutcome: string, outcomeShares?: { match: string, share: number }[] } }} input
-   *   columns: { id, name, type, outcome, resolvedAt } = tên cột trong file · outcomeShares: hệ số chia điểm theo Outcome
+   * @param {{ rows: string[][], config: { columns: object, normalOutcome: string, outcomeShares?: object[] }, techName?: string }} input
+   *   columns: { id, name, type, outcome, resolvedAt, resolvedBy } = tên cột trong file · outcomeShares: { match, multiplier, closeShare, helpShare }
+   *   techName: tên tech đang dùng (như cột Resolved By, vd Ryan Duong); trống => case chia điểm tính như người khác close
    * @returns {{ months: object[] } | { error: 'noHeader' | 'noTickets' }}   months: mới nhất trước
    */
-  function estimatePoints({ rows, config }) {
+  function estimatePoints({ rows, config, techName = '' }) {
     const header = findHeader(rows, config.columns);
     if (!header) return { error: 'noHeader' };
     const cell = (row, key) => (row[header.at[key]] || '').trim();
     const tickets = rows.slice(header.index + 1).filter(row => row.length > 1 && cell(row, 'type')).map(row => {
       const typePoint = pointOf(cell(row, 'type'));
-      const share = shareOf(cell(row, 'outcome'), config.outcomeShares);
+      const resolvedBy = cell(row, 'resolvedBy');
+      const split = shareOf({ outcome: cell(row, 'outcome'), resolvedBy, techName }, config.outcomeShares);
+      const share = split ? split.share : null;
       return {
         id: cell(row, 'id'), name: cell(row, 'name'), type: cell(row, 'type'), outcome: cell(row, 'outcome'), month: monthOf(cell(row, 'resolvedAt')),
-        typePoint, share, point: typePoint === null ? null : round2(typePoint * (share === null ? 1 : share))
+        resolvedBy, role: split ? split.role : null, typePoint, share, point: typePoint === null ? null : Number((typePoint * (share === null ? 1 : share)).toFixed(6))
       };
     });
     if (!tickets.length) return { error: 'noTickets' };
@@ -92,5 +105,5 @@
     return { months: months.map(month => summarizeMonth(month, tickets.filter(ticket => ticket.month === month), config.normalOutcome)) };
   }
 
-  TW.domain.ticketPoints = { estimatePoints, pointOf, monthOf };
+  TW.domain.ticketPoints = { estimatePoints, pointOf, monthOf, techKey };
 })(window.TW);

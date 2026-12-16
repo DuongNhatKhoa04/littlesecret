@@ -5,7 +5,7 @@
   const { setApp } = registry;
 
   setApp({
-    version: 'v2026-12-16.3',      // hiện cuối menu Khác để biết đang mở đúng bản mới
+    version: 'v2026-12-16.4',      // hiện cuối menu Khác để biết đang mở đúng bản mới
     autoCapitalize: true,         // tự viết hoa chữ cái đầu mỗi dòng (bỏ qua link, email, tên file, chữ như iPhone)
     debounceMs: 400,              // độ trễ cập nhật Kết quả (ms)
     offlineTiers: ['0.5', '1', '1.5', '2', '2.5', '3'],   // Tier trong hộp Lưu ticket ra file (chọn 1, bắt buộc)
@@ -15,6 +15,7 @@
     templateKey: 'ticketWriter.templates.v1',
     categoryKey: 'ticketWriter.categories.v1',
     staffKey: 'ticketWriter.staff.v1',         // tên nhân viên (form SMS Xin review), lưu riêng để Ticket mới không xóa
+    techNameKey: 'ticketWriter.techName.v1',   // tên tech như cột Resolved By (Tính point từ file CSV), vd Ryan Duong
     themeKey: 'ticketWriter.theme.v1',         // giao diện sáng / tối / tự động, lưu riêng để Ticket mới không đổi
     paletteKey: 'ticketWriter.palette.v1',     // màu giao diện (Tím / Hồng…), lưu riêng như themeKey
     telegramTokenKey: 'ticketWriter.telegram.v1',   // token bot Telegram, mỗi máy tự dán. KHÔNG đưa vào backupKeys (file Sao lưu không được mang token)
@@ -97,13 +98,14 @@
 
     // Tính point cuối tháng từ file CSV xuất từ ticket system (menu Khác). Point = số sau # ở cột Type (gõ thiếu # thì lấy số cuối).
     // columns: tên cột trong file (đổi khi ticket system đổi tên cột). Không lưu file / kết quả.
-    // outcomeShares: Outcome có chữ match (không phân biệt hoa thường) => point Type × share (KPI: 2 staff thì người resolve được 0.6).
+    // outcomeShares: Outcome có chữ match (không phân biệt hoa thường) => case chia điểm: point Type × multiplier × closeShare nếu
+    // Resolved By là tên tech đang nhập (mình close), × helpShare nếu người khác close. Chưa nhập tên tech => tính như người khác close.
     // Outcome khác normalOutcome mà không khớp quy tắc nào => vẫn cộng đủ point Type nhưng liệt kê riêng: tổng chỉ là ƯỚC TÍNH.
     ticketPoints: {
-      columns: { id: 'ID', name: 'Name', type: 'Type', outcome: 'Outcome', resolvedAt: 'Resolved At' },
+      columns: { id: 'ID', name: 'Name', type: 'Type', outcome: 'Outcome', resolvedAt: 'Resolved At', resolvedBy: 'Resolved By' },
       normalOutcome: 'Completed',
       outcomeShares: [
-        { match: '2 staffs', share: 0.6 }   // "Completed by 2 staffs #2"
+        { match: '2 staffs', multiplier: 1.5, closeShare: 0.7, helpShare: 0.6 }   // "Completed by 2 staffs #2": close 1.05, người khác 0.9
       ]
     },
 

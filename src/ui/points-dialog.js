@@ -6,7 +6,7 @@
   const { $, el } = TW.ui.dom;
   const ERRORS = {
     unreadable: 'Không đọc được file. Chọn lại file CSV.',
-    noHeader: 'File không có đủ cột ID, Name, Type, Outcome, Resolved At. Chọn đúng file CSV xuất từ ticket system (Tickets_….csv).',
+    noHeader: 'File không có đủ cột ID, Name, Type, Outcome, Resolved At, Resolved By. Chọn đúng file CSV xuất từ ticket system (Tickets_….csv).',
     noTickets: 'File không có ticket nào.'
   };
   const UNKNOWN_MONTH = 'Không rõ tháng';
@@ -40,11 +40,20 @@
     return node;
   }
 
-  /** Case chia điểm theo Outcome (vd Completed by 2 staffs #2 => × 0.6): tổng đã tính theo hệ số, liệt kê để đối chiếu. */
-  function sharedSection(shared) {
-    const note = el('p', 'status', `${shared.count} case · point Type ${formatPoint(shared.typeTotal)} → tính ${formatPoint(shared.total)} point (đã cộng vào tổng).`);
-    const rows = shared.items.map(ticket => [ticket.id, ticket.name, ticket.type, formatPoint(ticket.typePoint), '× ' + formatPoint(ticket.share), formatPoint(ticket.point), ticket.outcome]);
-    return section('Case chia điểm (Outcome)', note, table(['ID', 'Tên', 'Type', 'Point Type', 'Hệ số', 'Point tính', 'Outcome'], rows));
+  const ROLE_LABELS = { close: 'Mình close', help: 'Người khác close' };
+
+  /**
+   * Case chia điểm theo Outcome (vd Completed by 2 staffs #2 => × 1.5 × 70% nếu Resolved By là mình, × 60% nếu người khác):
+   * tổng đã tính theo hệ số, liệt kê để đối chiếu. Chưa nhập tên tech => mọi case tính như người khác close.
+   */
+  function sharedSection(shared, techName) {
+    const note = el('p', 'status', `${shared.count} case (mình close ${shared.closed}) · point Type ${formatPoint(shared.typeTotal)} → tính ${formatPoint(shared.total)} point (đã cộng vào tổng).`);
+    const children = [note];
+    if (!techName) children.push(el('p', 'warn', 'Chưa nhập Tên tech: đang tính mọi case như người khác close. Nhập tên (vd Ryan Duong) để case mình close được × 1.05.'));
+    const rows = shared.items.map(ticket => [ticket.id, ticket.name, ticket.type, formatPoint(ticket.typePoint), ticket.resolvedBy, ROLE_LABELS[ticket.role],
+      '× ' + formatPoint(ticket.share), formatPoint(ticket.point), ticket.outcome]);
+    children.push(table(['ID', 'Tên', 'Type', 'Point Type', 'Resolved By', 'Ai close', 'Hệ số', 'Point tính', 'Outcome'], rows));
+    return section('Case chia điểm (Outcome)', ...children);
   }
 
   /** Case Outcome khác chưa có quy tắc chia điểm: đã cộng đủ point Type vào tổng nhưng điểm thật có thể khác => tách riêng để đối chiếu. */
@@ -55,12 +64,12 @@
     return section('Case tính điểm khác (Outcome)', note, table(['ID', 'Tên', 'Type', 'Point', 'Outcome'], rows));
   }
 
-  function render(summary) {
+  function render(summary, techName) {
     const result = $('#pointsResult');
     result.textContent = '';
     result.append(headline(summary),
       section('Theo mức point', table(['Point', 'Số ticket', 'Tổng'], summary.byPoint.map(row => [formatPoint(row.point), row.count, formatPoint(row.total)]))));
-    if (summary.shared.count) result.append(sharedSection(summary.shared));
+    if (summary.shared.count) result.append(sharedSection(summary.shared, techName));
     if (summary.special.count) result.append(specialSection(summary.special));
     if (summary.noPoint.length) {
       result.append(section('Không có point ở Type (không tính)', table(['ID', 'Tên', 'Type'], summary.noPoint.map(ticket => [ticket.id, ticket.name, ticket.type]))));
@@ -73,6 +82,7 @@
   function createPointsDialog({ ticketPointsService }) {
     const dialog = $('#pointsDlg');
     const monthSelect = $('#pointsMonth');
+    const techInput = $('#pointsTech');
     let months = [];
 
     function showError(code) {
@@ -80,22 +90,35 @@
       $('#pointsError').hidden = !code;
     }
 
-    async function load(file) {
-      if (!file) return;
-      const result = await ticketPointsService.load(file);
+    const showMonth = (index) => render(months[index], ticketPointsService.techName().trim());
+
+    /** keepMonth: đổi tên tech => giữ tháng đang xem (danh sách tháng không đổi). */
+    function show(result, keepMonth = false) {
+      const shown = keepMonth ? Number(monthSelect.value) || 0 : 0;
       showError(result.error);
       months = result.months || [];
       monthSelect.textContent = '';
       months.forEach((summary, index) => { const option = el('option', '', monthLabel(summary.month)); option.value = String(index); monthSelect.append(option); });
       monthSelect.hidden = months.length < 2;
-      if (months.length) render(months[0]); else $('#pointsResult').textContent = '';
+      monthSelect.value = String(shown);
+      if (months.length) showMonth(shown); else $('#pointsResult').textContent = '';
     }
+
+    async function load(file) {
+      if (file) show(await ticketPointsService.load(file));
+    }
+
+    techInput.value = ticketPointsService.techName();
+    techInput.addEventListener('input', () => {
+      const result = ticketPointsService.setTechName(techInput.value);
+      if (result) show(result, true);
+    });
 
     $('#pointsOpen').addEventListener('click', () => dialog.showModal());
     $('#pointsClose').addEventListener('click', () => dialog.close());
     $('#pointsPick').addEventListener('click', () => $('#pointsFile').click());
     $('#pointsFile').addEventListener('change', (event) => { load(event.target.files[0]); event.target.value = ''; });
-    monthSelect.addEventListener('change', () => render(months[Number(monthSelect.value)]));
+    monthSelect.addEventListener('change', () => showMonth(Number(monthSelect.value)));
     $('#pointsBody').addEventListener('dragover', (event) => event.preventDefault());
     $('#pointsBody').addEventListener('drop', (event) => { event.preventDefault(); load(event.dataTransfer.files[0]); });
   }

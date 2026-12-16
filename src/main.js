@@ -43,7 +43,7 @@
   const staffService = A.staffService.createStaffService({ context, storage });
   const themeService = A.themeService.createThemeService({ context, storage });
   const paletteService = A.paletteService.createPaletteService({ context, storage });
-  const ticketPointsService = A.ticketPointsService.createTicketPointsService({ context, files });
+  const ticketPointsService = A.ticketPointsService.createTicketPointsService({ context, files, storage });
   const summaryHistory = A.summaryHistoryService.createSummaryHistoryService({ context, storage });
   const offlineService = A.offlineService.createOfflineService({ context, store, session, files, images, outputService });
   const telegramService = A.telegramService.createTelegramService({ context, session, storage, staffService, images, outputService, bot: telegramBot });

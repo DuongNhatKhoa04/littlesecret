@@ -161,7 +161,7 @@ File config:
 - **Không đổi key loại** đang có: `incident` `request` `transfer` `setup` `setupPax` `newDb` `setupValor` `setupTraining`. State và template lưu theo key. Gộp loại → khai báo key cũ trong `formerKeys` của loại nhận (vd `request` → `incident`); key cũ không được dùng lại.
 - **`id` mục checklist duy nhất trong toàn dự án**: tick/N/A lưu chung theo id. Không đổi id đang có; bỏ bước thì xóa mục.
 - **Key mục ticket dùng chung giữa các loại**: cùng key = cùng ý nghĩa (chi tiết ở docs/CONFIG.md).
-- Không đổi `storageKey`, `templateKey`, `categoryKey`, `staffKey`, `themeKey`, `paletteKey`, `telegramTokenKey`, `phoneKey`, `imageDbName`. Thêm dữ liệu lưu mới → thêm trường, vẫn đọc được bản cũ.
+- Không đổi `storageKey`, `templateKey`, `categoryKey`, `staffKey`, `techNameKey`, `themeKey`, `paletteKey`, `telegramTokenKey`, `phoneKey`, `imageDbName`. Thêm dữ liệu lưu mới → thêm trường, vẫn đọc được bản cũ.
 - Mỗi lần sửa bất kỳ file nào: tăng `version` trong `config/app.js`, dạng `vYYYY-MM-DD.N`.
 
 ## Nội dung checklist
