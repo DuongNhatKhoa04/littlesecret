@@ -844,6 +844,21 @@
       check('Report: dòng Hôm nay = ticket / point hôm nay so với mục tiêu ngày + thanh tiến độ riêng',
         !$('#reportToday').hidden && /^Hôm nay \d{2}\/\d{2}: 1 ticket · 1 \/ 12 point \(8%\) · còn 11 point$/.test($('#reportToday').textContent) &&
         $('#reportTodayProgress').value === 8, [$('#reportToday').textContent, $('#reportTodayProgress').value]);
+      const staffButton = (label) => $$('#reportStaff button').find(node => node.textContent === label);
+      staffButton('2 staff · mình close').click();
+      $('#reportLink').value = 'https://t/smoke-2staff';
+      key($('#reportLink'), { key: '2', altKey: true });
+      await until(() => $$('#reportList .report-row').length === rowsBefore + 2, 3000);
+      const twoStaffRow = () => $('#reportList .report-row');   // mới nhất đầu
+      check('Report: chọn 2 staff · mình close rồi Alt+2 => dòng 1 × 1.5 × 70% = 1.05, lưu xong về 1 staff',
+        twoStaffRow().querySelector('b').textContent === '1.05' && twoStaffRow().querySelector('select').value === 'close' && staffButton('1 staff').getAttribute('aria-pressed') === 'true',
+        [twoStaffRow().querySelector('b').textContent, twoStaffRow().querySelector('select').value]);
+      const pick = twoStaffRow().querySelector('select');
+      pick.value = 'help';
+      pick.dispatchEvent(new Event('change'));
+      await until(() => twoStaffRow().querySelector('b').textContent === '0.9', 3000);
+      check('Report: đổi dòng sang người khác close => 1 × 1.5 × 60% = 0.9, tổng tháng cộng point đã nhân',
+        twoStaffRow().querySelector('b').textContent === '0.9' && $('#reportSummary').textContent.startsWith('2 ticket · 1.9 point'), [twoStaffRow().querySelector('b').textContent, $('#reportSummary').textContent]);
       const backupClicks = [];
       HTMLAnchorElement.prototype.click = function () { backupClicks.push(this.download); };
       $('#reportBackup').click();

@@ -11,7 +11,13 @@
       storageKey: 'ticketWriter.report.v1',   // KHÔNG ĐỔI: đổi là mất số liệu đã ghi
       points: [0.5, 1, 1.5, 2, 2.5, 3, 3.5, 4, 5],   // nút point (giống thang trong Ticket Report.xlsx), thứ tự = Alt+1…Alt+9
       keepMonths: 3,                          // giữ nguyên 3 tháng gần nhất (kể cả tháng này); cũ hơn thì nén gzip, vẫn giữ mãi
-      openKey: 'h'                            // Alt+H mở hộp Ticket report
+      openKey: 'h',                           // Alt+H mở hộp Ticket report
+      // Ticket 2 staff (KPI mới): point × 1.5, người close được 70% của số đó, người còn lại 60%. Key close / help lưu trong dữ liệu: KHÔNG ĐỔI.
+      twoStaff: {
+        multiplier: 1.5,
+        shares: { close: 0.7, help: 0.6 },
+        labels: { '': '1 staff', close: '2 staff · mình close', help: '2 staff · người khác close' }
+      }
     },
 
     // Bookmark "Lấy thông tin tiệm": trang Lead lấy thêm Business ZIP (bản team không lấy). Đổi ở đây thì phải kéo lại bookmark.

@@ -9,7 +9,7 @@
   const HTML_TYPE = 'text/html';
 
   /**
-   * @param {{ config: { storageKey: string, keepMonths: number }, storage: KeyValueStore, packer: TextPacker, files: FileAdapter, now?: () => Date }} deps
+   * @param {{ config: { storageKey: string, keepMonths: number, twoStaff?: object }, storage: KeyValueStore, packer: TextPacker, files: FileAdapter, now?: () => Date }} deps
    */
   function createTicketReportService({ config, storage, packer, files, now = () => new Date() }) {
     let report = R.sanitizeReport(storage.read(config.storageKey));
@@ -33,7 +33,7 @@
     async function downloadHtml(month) {
       const result = await readMonth(month);
       if (!result) return false;
-      const { fileName, html } = buildReportHtml({ month, data: result.data });
+      const { fileName, html } = buildReportHtml({ month, data: result.data, twoStaff: config.twoStaff });
       files.download(fileName, html, HTML_TYPE);
       return true;
     }
@@ -89,15 +89,17 @@
        * Lưu được thì xong ticket đầu tiên trong ngày tự tải file sao lưu.
        * @returns {'saved'|'unsaved'|'empty'|'duplicate'}   unsaved = không lưu được xuống máy, đã tải file sao lưu thay
        */
-      add({ link, point, title = '', note = '', allowDuplicate = false }) {
+      add({ link, point, title = '', note = '', staff = '', allowDuplicate = false }) {
         if (!link.trim()) return 'empty';
         const month = current();
         if (!allowDuplicate && R.hasLink(report.months[month] || R.emptyMonth(), link)) return 'duplicate';
         // Không lưu được xuống máy: tải file ngay, đóng trang là mất
-        if (!commit(R.addEntry(report, { month, link, point, title, note, at: now().getTime() }))) { downloadBackup(); return 'unsaved'; }
+        if (!commit(R.addEntry(report, { month, link, point, title, note, staff, at: now().getTime() }))) { downloadBackup(); return 'unsaved'; }
         backupDaily();
         return 'saved';
       },
+      /** Đổi dòng đã ghi thành 1 staff ('') / 2 staff close / help (chỉ tháng chưa nén). */
+      setStaff: (month, at, staff) => !(month in report.archived) && commit(R.setEntryStaff(report, { month, at, staff })),
       remove: (month, at) => !(month in report.archived) && commit(R.removeEntry(report, { month, at })),
       /** Target / số ngày làm của 1 tháng (chỉ tháng chưa nén). @param {{ target?: number, workingDays?: number }} plan */
       setPlan: (month, plan) => !(month in report.archived) && commit(R.setPlan(report, { month, ...plan })),

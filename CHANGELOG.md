@@ -2,6 +2,10 @@
 
 Mỗi lần tăng `version` trong `config/app.js` thì thêm 1 dòng ở đầu ngày tương ứng: version · đổi gì (người dùng thấy gì) · mục REQUIREMENTS liên quan. Bản cũ hơn 2026-11-12 chưa ghi version, tóm tắt theo commit.
 
+## 2026-12-16
+
+- `v2026-12-16.1` · Ticket report (bản cá nhân): ticket **2 staff** = point × 1.5, mình close được 70% (vd 1 → 1.05), người khác close thì mình 60% (1 → 0.9). Chọn `1 staff / 2 staff · mình close / 2 staff · người khác close` trước khi bấm point (lưu xong về 1 staff); dòng đã ghi đổi được bằng ô chọn trên dòng. Tổng tháng, KPI, Hôm nay, file HTML dùng point đã nhân. §25.1
+
 ## 2026-12-14
 
 - `v2026-12-14.4` · Sửa lỗi giao diện: khi cuộn khu Kết quả, nội dung (vd tin SMS) lộ ra ở khe dưới dải **Copy để điền**; dải giờ bám sát mép dưới khung. §3

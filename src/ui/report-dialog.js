@@ -2,8 +2,8 @@
 (function (TW) {
   'use strict';
 
-  const { $, el, button, flash } = TW.ui.dom;
-  const { summarizeMonth, summarizeDay } = TW.domain.ticketReport;
+  const { $, el, button, flash, segmented } = TW.ui.dom;
+  const { summarizeMonth, summarizeDay, entryPoints } = TW.domain.ticketReport;
   const { formatPoints, isSafeLink } = TW.domain.ticketReportHtml;
 
   const pad = (value) => String(value).padStart(2, '0');
@@ -16,13 +16,20 @@
     badArchive: 'Không đọc được dữ liệu đã nén của tháng này.'
   };
 
-  /** @param {{ reportService: object, points: number[], openKey: string }} deps */
-  function createReportDialog({ reportService, points, openKey }) {
+  /** @param {{ reportService: object, points: number[], openKey: string, twoStaff: object }} deps */
+  function createReportDialog({ reportService, points, openKey, twoStaff }) {
     const dialog = $('#reportDlg');
     const link = $('#reportLink');
     const note = $('#reportNote');
     const titleLine = $('#reportTitle');
     let pastedTitle = '';   // tiêu đề trang đi kèm link khi dán (copy từ thanh địa chỉ Chrome / Edge)
+    let staff = '';         // ticket sắp lưu: '' = 1 staff, close / help = 2 staff; lưu xong về 1 staff
+    const staffOptions = Object.entries(twoStaff.labels).map(([id, label]) => ({ id, label }));
+
+    function renderStaff() {
+      $('#reportStaff').replaceChildren(segmented({ options: staffOptions, value: staff, ariaLabel: 'Số staff của ticket sắp lưu',
+        onSelect: (id) => { staff = id; renderStaff(); link.focus(); } }));
+    }
 
     function setTitle(text) {
       pastedTitle = text;
@@ -53,17 +60,32 @@
     })));
 
     function save(point, allowDuplicate = false) {
-      const result = reportService.add({ link: link.value, point, title: pastedTitle, note: note.value, allowDuplicate });
+      const result = reportService.add({ link: link.value, point, title: pastedTitle, note: note.value, staff, allowDuplicate });
       if (result === 'duplicate') { if (confirm(MESSAGES.duplicate(link.value.trim()))) save(point, true); return; }
       if (result === 'empty') { alert(MESSAGES.empty); link.focus(); return; }
       if (result === 'unsaved') alert(MESSAGES.unsaved);
       link.value = '';
       note.value = '';
       setTitle('');
+      const saved = formatPoints(entryPoints({ point, staff }, twoStaff));
+      staff = '';
+      renderStaff();
       link.focus();
-      flash($('#reportStatus'), `Đã ghi ${formatPoints(point)} point ✓`);
+      flash($('#reportStatus'), `Đã ghi ${saved} point ✓`);
       shownMonth = reportService.current();
       render();
+    }
+
+    /** Đổi 1 staff / 2 staff ngay trên dòng (vd nhập file cũ chưa đánh dấu). Tháng đã nén: chỉ chữ. */
+    function staffCell(month, entry, editable) {
+      const current = entry.staff || '';
+      if (!editable) return el('span', 'status', current ? twoStaff.labels[current] : '');
+      const select = el('select', 'report-staff-pick');
+      select.setAttribute('aria-label', 'Số staff');
+      staffOptions.forEach(({ id, label }) => { const option = el('option', '', label); option.value = id; select.append(option); });
+      select.value = current;
+      select.addEventListener('change', () => { reportService.setStaff(month, entry.at, select.value); render(); });
+      return select;
     }
 
     function entryRow(month, entry, editable) {
@@ -74,7 +96,9 @@
       const text = el('div', 'report-text');
       text.append(anchor);
       if (entry.note) text.append(el('div', 'report-note', entry.note));
-      row.append(el('span', 'status', `${pad(at.getDate())}/${pad(at.getMonth() + 1)} ${pad(at.getHours())}:${pad(at.getMinutes())}`), text, el('b', '', formatPoints(entry.point)));
+      const total = el('b', '', formatPoints(entryPoints(entry, twoStaff)));
+      if (entry.staff) total.title = `${formatPoints(entry.point)} × ${twoStaff.multiplier} × ${Math.round(twoStaff.shares[entry.staff] * 100)}%`;
+      row.append(el('span', 'status', `${pad(at.getDate())}/${pad(at.getMonth() + 1)} ${pad(at.getHours())}:${pad(at.getMinutes())}`), text, staffCell(month, entry, editable), total);
       if (editable) row.append(button('del', '×', { title: 'Xóa dòng này', onClick: () => { if (confirm(`Xóa ${entry.title || entry.link}?`)) { reportService.remove(month, entry.at); render(); } } }));
       return row;
     }
@@ -95,7 +119,7 @@
       line.hidden = bar.hidden = !visible;
       if (!visible) return;
       const now = new Date();
-      const day = summarizeDay(data, now);
+      const day = summarizeDay(data, now, twoStaff);
       const head = `Hôm nay ${pad(now.getDate())}/${pad(now.getMonth() + 1)}: ${day.count} ticket · `;
       if (!day.goal) {
         line.textContent = head + `${formatPoints(day.points)} point (nhập Target tháng + Số ngày làm để có mục tiêu ngày)`;
@@ -121,7 +145,7 @@
       if (month !== shownMonth) return;   // đã đổi tháng trong lúc giải nén
       const list = $('#reportList');
       if (!result) { list.replaceChildren(el('p', 'empty', MESSAGES.badArchive)); return; }
-      const summary = summarizeMonth(result.data);
+      const summary = summarizeMonth(result.data, twoStaff);
       const { count, points: total, target: goal, percent } = summary;
       if (document.activeElement !== target) target.value = goal || '';
       if (document.activeElement !== workingDays) workingDays.value = summary.workingDays || '';
@@ -138,6 +162,7 @@
 
     function open() {
       shownMonth = reportService.current();
+      renderStaff();
       if (!dialog.open) dialog.showModal();
       render();
       link.focus();

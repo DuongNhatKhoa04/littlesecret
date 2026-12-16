@@ -18,3 +18,5 @@
 .report-row .del { height: 28px; }
 .report-today { margin: 6px 0 0; font-weight: 600; }   /* tiến độ hôm nay: point / mục tiêu ngày */
 .report-today.done { color: var(--ok); }
+.report-row .report-staff-pick { font: inherit; font-size: 12px; max-width: 170px; }   /* 1 staff / 2 staff của dòng */
+.report-row b { min-width: 36px; text-align: right; }

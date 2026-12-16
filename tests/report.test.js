@@ -71,6 +71,27 @@
     assert(await result.service.downloadHtml('2026-08'));
   });
 
+  test('report: 2 staff = point × 1.5, người close 70%, người khác close 60%; đổi được trên dòng đã ghi; staff lạ bị bỏ', async () => {
+    const rule = config.twoStaff;
+    const { service, ...rest } = setup(null);
+    service.add({ link: 'a', point: 1, staff: 'close' });
+    service.add({ link: 'b', point: 2, staff: 'help' });
+    service.add({ link: 'c', point: 1, staff: 'hack' });
+    service.setPlan('2026-12', { target: 10, workingDays: 2 });
+    const month = saved(rest).months['2026-12'];
+    assertEqual(month.entries.map(e => e.staff), ['close', 'help', undefined]);
+    assertEqual(month.entries.map(e => Math.round(R.entryPoints(e, rule) * 100) / 100), [1.05, 1.8, 1]);
+    assertEqual(R.summarizeMonth(month, rule).points, 3.85);
+    assertEqual(R.summarizeMonth(month).points, 4);   // không có rule => point gốc
+    assertEqual(R.summarizeDay(month, new Date(2026, 11, 15), rule).points, 3.85);
+    service.setStaff('2026-12', month.entries[2].at, 'close');
+    service.setStaff('2026-12', month.entries[0].at, '');
+    const after = saved(rest).months['2026-12'];
+    assertEqual([after.entries[0].staff, after.entries[2].staff, R.summarizeMonth(after, rule).points], [undefined, 'close', 3.85]);
+    const { html } = buildReportHtml({ month: '2026-12', data: after, twoStaff: rule });
+    assert(html.includes('<td>1.8<div class="note">2 staff · người khác close (2 × 1.5 × 60%)</div></td>') && html.includes('<b>3.85</b>'), html);
+  });
+
   test('report: dữ liệu hỏng / lạ bị bỏ; bản nén hỏng => readMonth null', async () => {
     const clean = R.sanitizeReport({ months: { '2026-12': { target: -1, entries: [{ link: 'x', point: 1, at: 1 }, { link: '', point: 1, at: 2 }, { link: 'y', point: 'a', at: 3 }] }, hack: {} }, archived: { '2026-01': 'bad', '2026-02': 5 } });
     assertEqual(clean, { months: { '2026-12': { target: 0, workingDays: 0, entries: [{ link: 'x', point: 1, at: 1 }], exported: false } }, archived: { '2026-01': 'bad' }, backupDay: '' });

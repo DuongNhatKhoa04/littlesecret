@@ -7,8 +7,12 @@
   const MAX_NOTE_LENGTH = 3000;
   const MAX_TITLE_LENGTH = 300;
 
-  /** @typedef {{ link: string, point: number, at: number, title?: string, note?: string }} ReportEntry
-   *  title: tên hiện thay link (tiêu đề trang, vd `Ticket 354773: LUXURY NAILS`) · note: ghi chú. Chỉ có khi không trống */
+  const STAFF_ROLES = ['close', 'help'];
+
+  /** @typedef {{ link: string, point: number, at: number, title?: string, note?: string, staff?: 'close'|'help' }} ReportEntry
+   *  title: tên hiện thay link (tiêu đề trang, vd `Ticket 354773: LUXURY NAILS`) · note: ghi chú. Chỉ có khi không trống
+   *  point: point của Type (chưa nhân) · staff: ticket 2 staff, close = mình close, help = người khác close; không có = 1 staff */
+  /** @typedef {{ multiplier: number, shares: { close: number, help: number } }} TwoStaffRule   config/personal.js → report.twoStaff */
   /** @typedef {{ target: number, workingDays: number, entries: ReportEntry[], exported: boolean }} ReportMonth
    *  workingDays: số ngày đi làm trong tháng (0 = chưa nhập) · exported = đã tự tải file HTML khi hết tháng */
   /** @typedef {{ months: Object<string, ReportMonth>, archived: Object<string, string>, backupDay: string }} Report
@@ -23,14 +27,27 @@
     return monthKey(new Date(year, month - 1 + delta, 1));
   }
 
+  const roundPoints = (value) => Math.round(value * 100) / 100;
   const cleanText = (value, max) => (typeof value === 'string' ? value.trim().slice(0, max) : '');
 
-  /** title / note trống thì không lưu trường đó (dữ liệu cũ không có vẫn giống hệt). */
-  function toEntry({ link, point, at, title, note }) {
+  const withStaff = (entry, staff) => {
+    const { staff: _old, ...rest } = entry;
+    return STAFF_ROLES.includes(staff) ? { ...rest, staff } : rest;
+  };
+
+  /** title / note / staff trống thì không lưu trường đó (dữ liệu cũ không có vẫn giống hệt). */
+  function toEntry({ link, point, at, title, note, staff }) {
     const name = cleanText(title, MAX_TITLE_LENGTH).replace(/\s+/g, ' ');
     const text = cleanText(note, MAX_NOTE_LENGTH);
-    return { link: link.trim().slice(0, MAX_LINK_LENGTH), point, at, ...(name ? { title: name } : {}), ...(text ? { note: text } : {}) };
+    return withStaff({ link: link.trim().slice(0, MAX_LINK_LENGTH), point, at, ...(name ? { title: name } : {}), ...(text ? { note: text } : {}) }, staff);
   }
+
+  /** Point tính KPI của 1 dòng: 2 staff = point × multiplier × phần của mình. Không có rule => point gốc. Không làm tròn (cộng xong mới tròn). */
+  function entryPoints(entry, rule) {
+    if (!entry.staff || !rule) return entry.point;
+    return entry.point * rule.multiplier * rule.shares[entry.staff];
+  }
+  const sumPoints = (entries, rule) => entries.reduce((sum, entry) => sum + entryPoints(entry, rule), 0);
 
   const isNumber = (value) => typeof value === 'number' && Number.isFinite(value) && value >= 0;
   const emptyMonth = () => ({ target: 0, workingDays: 0, entries: [], exported: false });
@@ -58,10 +75,14 @@
   const withMonth = (report, key, change) =>
     ({ ...report, months: { ...report.months, [key]: change(report.months[key] || emptyMonth()) } });
 
-  /** @param {{ month: string, link: string, point: number, at: number, title?: string, note?: string }} input */
-  function addEntry(report, { month, link, point, at, title, note }) {
-    return withMonth(report, month, data => ({ ...data, entries: [...data.entries, toEntry({ link, point, at, title, note })] }));
+  /** @param {{ month: string, link: string, point: number, at: number, title?: string, note?: string, staff?: string }} input */
+  function addEntry(report, { month, link, point, at, title, note, staff }) {
+    return withMonth(report, month, data => ({ ...data, entries: [...data.entries, toEntry({ link, point, at, title, note, staff })] }));
   }
+
+  /** Đổi 1 dòng (theo giờ ghi) thành 1 staff ('') / 2 staff mình close / người khác close. */
+  const setEntryStaff = (report, { month, at, staff }) => withMonth(report, month, data =>
+    ({ ...data, entries: data.entries.map(entry => (entry.at === at ? withStaff(entry, staff) : entry)) }));
 
   /** Xóa 1 dòng theo giờ ghi (người bấm không ghi được 2 dòng cùng 1 ms). */
   const removeEntry = (report, { month, at }) => withMonth(report, month, data => ({ ...data, entries: data.entries.filter(entry => entry.at !== at) }));
@@ -79,10 +100,11 @@
    * kpiPerDay = target / số ngày làm, làm tròn LÊN như file Excel (250 / 22 = 11.36 → 12). Ngày đã làm = số ngày có ghi ticket.
    * needPerDay = point còn thiếu chia đều cho số ngày làm còn lại (làm tròn lên). Chưa nhập target / số ngày làm => 0.
    * @param {ReportMonth} data
+   * @param {TwoStaffRule} [rule]   point dòng 2 staff theo entryPoints
    */
-  function summarizeMonth(data) {
+  function summarizeMonth(data, rule) {
     const { target, workingDays } = data;
-    const points = data.entries.reduce((sum, entry) => sum + entry.point, 0);
+    const points = roundPoints(sumPoints(data.entries, rule));
     const daysWorked = new Set(data.entries.map(entry => new Date(entry.at).getDate())).size;
     const missing = Math.max(0, target - points);
     const daysLeft = Math.max(0, workingDays - daysWorked);
@@ -94,22 +116,21 @@
     };
   }
 
-  const roundPoints = (value) => Math.round(value * 100) / 100;
-
   /**
    * Tiến độ 1 ngày (thường là hôm nay). goal = point còn thiếu TÍNH ĐẾN HẾT HÔM TRƯỚC chia đều số ngày làm còn lại KỂ CẢ ngày này
    * (làm tròn lên): ghi ticket trong ngày không làm mục tiêu nhảy (khác needPerDay của tháng). Chưa có target / số ngày làm => goal 0.
    * @param {ReportMonth} data
    * @param {Date} day   ngày cần xem (bên gọi truyền vào: domain không tự lấy giờ)
+   * @param {TwoStaffRule} [rule]
    * @returns {{ count: number, points: number, goal: number, missing: number, percent: number }}
    */
-  function summarizeDay(data, day) {
+  function summarizeDay(data, day, rule) {
     const start = new Date(day.getFullYear(), day.getMonth(), day.getDate()).getTime();
     const end = new Date(day.getFullYear(), day.getMonth(), day.getDate() + 1).getTime();
     const today = data.entries.filter(entry => entry.at >= start && entry.at < end);
     const before = data.entries.filter(entry => entry.at < start);
-    const points = roundPoints(today.reduce((sum, entry) => sum + entry.point, 0));
-    const pointsBefore = before.reduce((sum, entry) => sum + entry.point, 0);
+    const points = roundPoints(sumPoints(today, rule));
+    const pointsBefore = roundPoints(sumPoints(before, rule));
     const daysLeft = Math.max(1, data.workingDays - new Set(before.map(entry => new Date(entry.at).getDate())).size);
     const goal = data.target && data.workingDays ? Math.ceil(Math.max(0, data.target - pointsBefore) / daysLeft) : 0;
     return { count: today.length, points, goal, missing: roundPoints(Math.max(0, goal - points)), percent: goal ? Math.round(points / goal * 100) : 0 };
@@ -136,7 +157,7 @@
   const listMonths = (report, current) => [...new Set([current, ...Object.keys(report.months), ...Object.keys(report.archived)])].sort().reverse();
 
   TW.domain.ticketReport = {
-    monthKey, shiftMonth, sanitizeReport, sanitizeMonth, emptyMonth, addEntry, removeEntry, setPlan, markExported, hasLink,
-    summarizeMonth, summarizeDay, monthsToArchive, unexportedPastMonths, archiveMonth, listMonths
+    monthKey, shiftMonth, sanitizeReport, sanitizeMonth, emptyMonth, addEntry, removeEntry, setEntryStaff, setPlan, markExported, hasLink,
+    entryPoints, summarizeMonth, summarizeDay, monthsToArchive, unexportedPastMonths, archiveMonth, listMonths
   };
 })(window.TW);

@@ -116,7 +116,7 @@
   if (phoneEnabled) phoneService.resume();
   // personal:start
   const reportService = A.ticketReportService.createTicketReportService({ config: personal.report, storage, packer: I.textPacker.createTextPacker(), files });
-  U.reportDialog.createReportDialog({ reportService, points: personal.report.points, openKey: personal.report.openKey });
+  U.reportDialog.createReportDialog({ reportService, points: personal.report.points, openKey: personal.report.openKey, twoStaff: personal.report.twoStaff });
   reportService.closeFinishedMonths();
   // personal:end
 })(window.TW);
