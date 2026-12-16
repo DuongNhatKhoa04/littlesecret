@@ -11,7 +11,7 @@
     empty: 'Dán link ticket trước.',
     unsaved: 'Đã ghi nhưng KHÔNG lưu được trong trình duyệt (bộ nhớ đầy / bị chặn). Đã tải file ticket-report-….json: giữ file này, sau đó Nhập file report để nạp lại.',
     badFile: 'File không phải file report của Ticket Writer (ticket-report-YYYY-MM-DD.json).',
-    imported: ({ added, saved }) => `Đã nhập: thêm ${added} ticket.` + (saved ? '' : '\nKHÔNG lưu được trong trình duyệt (bộ nhớ đầy / bị chặn).'),
+    imported: ({ added, updated, saved }) => `Đã nhập: thêm ${added} ticket.` + (updated ? ` Đánh dấu 2 staff ${updated} ticket.` : '') + (saved ? '' : '\nKHÔNG lưu được trong trình duyệt (bộ nhớ đầy / bị chặn).'),
     duplicate: (link) => `Link này đã ghi trong tháng:\n${link}\nVẫn ghi thêm 1 lần nữa?`,
     badArchive: 'Không đọc được dữ liệu đã nén của tháng này.'
   };

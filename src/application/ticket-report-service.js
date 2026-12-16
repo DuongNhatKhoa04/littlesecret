@@ -72,8 +72,8 @@
     async function importFile(file) {
       const incoming = F.parseReportFile(await files.readJson(file));
       if (!incoming) return null;
-      const { report: merged, added } = F.mergeReports(report, incoming);
-      return { added, saved: commit(merged) };
+      const { report: merged, added, updated } = F.mergeReports(report, incoming);
+      return { added, updated, saved: commit(merged) };
     }
 
     return {

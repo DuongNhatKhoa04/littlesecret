@@ -92,6 +92,13 @@
     assert(html.includes('<td>1.8<div class="note">2 staff · người khác close (2 × 1.5 × 60%)</div></td>') && html.includes('<b>3.85</b>'), html);
   });
 
+  test('report: nhập file có đánh dấu 2 staff => dòng đã có trên máy chưa đánh dấu thì nhận staff; đã chọn trên máy thì giữ', () => {
+    const entry = (at, staff) => ({ link: 'l' + at, point: 1, at, ...(staff ? { staff } : {}) });
+    const month = (entries) => ({ months: { '2026-12': { target: 0, workingDays: 0, entries, exported: false } }, archived: {}, backupDay: '' });
+    const result = TW.domain.ticketReportFile.mergeReports(month([entry(1), entry(2, 'close'), entry(3)]), month([entry(1, 'help'), entry(2, 'help'), entry(3), entry(4, 'close')]));
+    assertEqual([result.added, result.updated, result.report.months['2026-12'].entries.map(e => e.staff)], [1, 1, ['help', 'close', undefined, 'close']]);
+  });
+
   test('report: dữ liệu hỏng / lạ bị bỏ; bản nén hỏng => readMonth null', async () => {
     const clean = R.sanitizeReport({ months: { '2026-12': { target: -1, entries: [{ link: 'x', point: 1, at: 1 }, { link: '', point: 1, at: 2 }, { link: 'y', point: 'a', at: 3 }] }, hack: {} }, archived: { '2026-01': 'bad', '2026-02': 5 } });
     assertEqual(clean, { months: { '2026-12': { target: 0, workingDays: 0, entries: [{ link: 'x', point: 1, at: 1 }], exported: false } }, archived: { '2026-01': 'bad' }, backupDay: '' });
@@ -138,8 +145,8 @@
 
     const lost = setup(null, { date: new Date(2026, 11, 17, 9) });   // máy bị xóa dữ liệu, đã ghi lại 1 ticket mới
     lost.service.add({ link: 'd', point: 3 });
-    assertEqual(await lost.service.importFile(backup), { added: 3, saved: true });
-    assertEqual(await lost.service.importFile(backup), { added: 0, saved: true });
+    assertEqual(await lost.service.importFile(backup), { added: 3, updated: 0, saved: true });
+    assertEqual(await lost.service.importFile(backup), { added: 0, updated: 0, saved: true });
     const month = saved(lost).months['2026-12'];
     assertEqual([month.entries.map(entry => entry.link), month.target, month.workingDays], [['a', 'b', 'c', 'd'], 100, 20]);
     assertEqual([await lost.service.importFile({ text: '{"format":"ticket-writer-backup"}' }), await lost.service.importFile({ text: 'hỏng' })], [null, null]);
